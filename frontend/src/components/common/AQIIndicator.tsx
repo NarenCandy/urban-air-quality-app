@@ -1,0 +1,170 @@
+import { useMemo } from 'react';
+import { AQIIndicatorProps, getAQICategory, AQI_CATEGORIES } from '../../types';
+
+const sizeClasses = {
+  small: {
+    container: 'w-16 h-16',
+    text: 'text-xl',
+    label: 'text-xs',
+  },
+  medium: {
+    container: 'w-24 h-24',
+    text: 'text-3xl',
+    label: 'text-sm',
+  },
+  large: {
+    container: 'w-32 h-32',
+    text: 'text-5xl',
+    label: 'text-base',
+  },
+};
+
+export function AQIIndicator({
+  aqi,
+  showDetails = false,
+  size = 'medium',
+  className = '',
+}: AQIIndicatorProps) {
+  const category = useMemo(() => getAQICategory(aqi), [aqi]);
+  const categoryInfo = AQI_CATEGORIES[category];
+  const sizes = sizeClasses[size];
+
+  const bgColorClass = categoryInfo.bgColor;
+
+  return (
+    <div
+      className={`flex flex-col items-center justify-center ${sizes.container} rounded-full ${bgColorClass} ${className}`}
+      role="img"
+      aria-label={`Air Quality Index: ${categoryInfo.label}, AQI: ${aqi}`}
+    >
+      <span className={`${sizes.text} font-bold text-white`}>
+        {aqi}
+      </span>
+      <span className={`${sizes.label} text-white/90 font-medium`}>
+        AQI
+      </span>
+      {showDetails && (
+        <div className="sr-only">
+          <p>Category: {categoryInfo.label}</p>
+          <p>Health Message: {categoryInfo.healthMessage}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Expanded AQI Display with details
+interface AQIIndicatorDetailedProps {
+  aqi: number;
+  pollutants: {
+    pm25: number;
+    pm10: number;
+    o3: number;
+    no2: number;
+    so2: number;
+    co: number;
+  };
+  dominantPollutant: string;
+  timestamp: string;
+  city: string;
+  stationName: string;
+}
+
+export function AQIIndicatorDetailed({
+  aqi,
+  pollutants,
+  dominantPollutant,
+  timestamp,
+  city,
+  stationName,
+}: AQIIndicatorDetailedProps) {
+  const category = useMemo(() => getAQICategory(aqi), [aqi]);
+  const categoryInfo = AQI_CATEGORIES[category];
+
+  const formatTimestamp = (ts: string) => {
+    try {
+      return new Date(ts).toLocaleString('en-IN', {
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return ts;
+    }
+  };
+
+  const pollutantLabels: Record<string, string> = {
+    pm25: 'PM2.5',
+    pm10: 'PM10',
+    o3: 'O₃',
+    no2: 'NO₂',
+    so2: 'SO₂',
+    co: 'CO',
+  };
+
+  return (
+    <div
+      className="card"
+      role="region"
+      aria-label="Current Air Quality Details"
+    >
+      <div className="flex flex-col sm:flex-row gap-6 items-center">
+        <AQIIndicator aqi={aqi} size="large" />
+
+        <div className="flex-1 text-center sm:text-left">
+          <h2 className="text-2xl font-bold text-gray-900">{city}</h2>
+          <p className="text-sm text-gray-500 mb-3">{stationName}</p>
+
+          <div className="flex flex-wrap gap-2 mb-3">
+            <span className={`px-3 py-1 rounded-full text-sm font-medium text-white ${categoryInfo.bgColor}`}>
+              {categoryInfo.label}
+            </span>
+            <span className="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700">
+              Dominant: {pollutantLabels[dominantPollutant] || dominantPollutant.toUpperCase()}
+            </span>
+          </div>
+
+          <p className="text-sm text-gray-500">
+            Last updated: {formatTimestamp(timestamp)}
+          </p>
+        </div>
+      </div>
+
+      {/* Pollutant breakdown */}
+      <div
+        className="mt-6 grid grid-cols-3 sm:grid-cols-6 gap-3"
+        role="list"
+        aria-label="Pollutant concentrations"
+      >
+        {Object.entries(pollutants).map(([key, value]) => (
+          <div
+            key={key}
+            className="text-center p-2 bg-gray-50 rounded-lg"
+            role="listitem"
+          >
+            <p className="text-xs text-gray-500 mb-1">{pollutantLabels[key]}</p>
+            <p className="text-lg font-semibold text-gray-900">
+              {value.toFixed(1)}
+              <span className="text-xs text-gray-500 ml-1">µg/m³</span>
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Health message */}
+      <div
+        className={`mt-4 p-3 rounded-lg ${categoryInfo.color.replace('text-', 'bg-').replace('-800', '-50')}`}
+        role="status"
+      >
+        <p className={`text-sm font-medium ${categoryInfo.color}`}>
+          {categoryInfo.healthMessage}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default AQIIndicator;

@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: #3b82f6;
+    --color-primary-dark: #2563eb;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply antialiased text-gray-900 bg-gray-50;
+  }
+
+  /* Accessibility: Focus styles */
+  *:focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue-500;
+  }
+
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* AQI Category Badge Styles */
+  .aqi-badge-good {
+    @apply bg-aqi-good-500 text-white;
+  }
+
+  .aqi-badge-moderate {
+    @apply bg-aqi-moderate-500 text-white;
+  }
+
+  .aqi-badge-sensitive {
+    @apply bg-aqi-orange-500 text-white;
+  }
+
+  .aqi-badge-unhealthy {
+    @apply bg-aqi-unhealthy-500 text-white;
+  }
+
+  .aqi-badge-very-unhealthy {
+    @apply bg-aqi-very-unhealthy-500 text-white;
+  }
+
+  .aqi-badge-hazardous {
+    @apply bg-aqi-hazardous-500 text-white;
+  }
+
+  /* Card styles */
+  .card {
+    @apply bg-white rounded-lg shadow-md p-4;
+  }
+
+  .card-header {
+    @apply text-lg font-semibold text-gray-900 mb-3;
+  }
+
+  /* Button base styles */
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium transition-colors duration-200;
+  }
+
+  .btn-primary {
+    @apply bg-blue-600 text-white hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-100 text-gray-700 hover:bg-gray-200 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2;
+  }
+
+  /* Input styles */
+  .input {
+    @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors;
+  }
+
+  .input-error {
+    @apply border-red-500 focus:ring-red-500 focus:border-red-500;
+  }
+
+  /* Skip to content link for accessibility */
+  .skip-link {
+    @apply absolute -top-10 left-0 bg-blue-600 text-white px-4 py-2 z-50 transition-all;
+  }
+
+  .skip-link:focus {
+    @apply top-0;
+  }
+}
+
+@layer utilities {
+  /* Responsive text sizes */
+  .text-aqi {
+    @apply text-4xl font-bold;
+  }
+
+  @media (min-width: 640px) {
+    .text-aqi {
+      @apply text-5xl;
+    }
+  }
+}

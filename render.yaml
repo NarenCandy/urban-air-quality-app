@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: urban-air-quality-backend
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: WAQI_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: OPENAQ_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false

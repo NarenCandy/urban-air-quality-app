@@ -1,0 +1,153 @@
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { Dashboard } from './pages/Dashboard';
+import { LocationSearch } from './pages/LocationSearch';
+import { ProfileManagement } from './pages/ProfileManagement';
+import { DailyPlan } from './pages/DailyPlan';
+import { useProfileStore } from './store/profileStore';
+
+const navItems = [
+  { path: '/', label: 'Dashboard', icon: '📊' },
+  { path: '/search', label: 'Search', icon: '🔍' },
+  { path: '/daily-plan', label: 'Daily Plan', icon: '📅' },
+  { path: '/profiles', label: 'Profiles', icon: '👥' },
+];
+
+function Navigation() {
+  const { getActiveProfile } = useProfileStore();
+  const activeProfile = getActiveProfile();
+
+  return (
+    <nav
+      className="bg-white border-b border-gray-200 sticky top-0 z-30"
+      role="navigation"
+      aria-label="Main navigation"
+    >
+      <div className="max-w-4xl mx-auto px-4">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo/Brand */}
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-lg font-bold text-gray-900"
+            aria-label="Urban Air Quality Assistant - Home"
+          >
+            <span className="text-2xl" aria-hidden="true">🌬️</span>
+            <span className="hidden sm:inline">Air Quality</span>
+          </Link>
+
+          {/* Active Profile Indicator */}
+          {activeProfile && (
+            <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-blue-50 rounded-full">
+              <span className="text-sm">
+                {activeProfile.subProfileType === 'child' && '👶'}
+                {activeProfile.subProfileType === 'senior' && '👴'}
+                {activeProfile.subProfileType === 'commuter' && '🚗'}
+                {activeProfile.subProfileType === 'general' && '👤'}
+              </span>
+              <span className="text-sm font-medium text-blue-900">{activeProfile.name}</span>
+            </div>
+          )}
+
+          {/* Mobile Navigation */}
+          <div className="flex sm:hidden" role="tablist" aria-label="Navigation">
+            {navItems.map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`p-2 rounded-lg text-sm font-medium transition-colors ${location.pathname === item.path
+                    ? 'bg-blue-100 text-blue-700'
+                    : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                role="tab"
+                aria-selected={location.pathname === item.path}
+                aria-label={item.label}
+              >
+                <span className="text-lg" aria-hidden="true">{item.icon}</span>
+              </Link>
+            ))}
+          </div>
+
+          {/* Desktop Navigation */}
+          <div className="hidden sm:flex items-center gap-1" role="tablist" aria-label="Navigation">
+            {navItems.map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${location.pathname === item.path
+                    ? 'bg-blue-100 text-blue-700'
+                    : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                role="tab"
+                aria-selected={location.pathname === item.path}
+              >
+                <span className="mr-1.5" aria-hidden="true">{item.icon}</span>
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+function AppContent() {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navigation />
+
+      <main
+        id="main-content"
+        className="max-w-4xl mx-auto px-4 py-6"
+        tabIndex={-1}
+      >
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/search" element={<LocationSearch />} />
+          <Route path="/profiles" element={<ProfileManagement />} />
+          <Route path="/daily-plan" element={<DailyPlan />} />
+        </Routes>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-gray-200 bg-white mt-auto">
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+            <p>
+              Air Quality Data provided by{' '}
+              <a
+                href="https://aqicn.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:text-blue-800"
+              >
+                WAQI
+              </a>
+
+            </p>
+            <p>
+              AI Recommendations powered by{' '}
+              <a
+                href="https://gemini.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:text-blue-800"
+              >
+                Google Gemini
+              </a>
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
+  );
+}
+
+export default App;
