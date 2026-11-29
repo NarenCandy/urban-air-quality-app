@@ -1,5 +1,18 @@
 import type { AQIData, OpenAQRawResponse } from '../types';
 
+// ---------------------------------------------------------------------------
+// Runtime type guard – validate the shape coming back from OpenAQ before
+// letting TypeScript treat it as a typed object.
+// ---------------------------------------------------------------------------
+function isOpenAQRawResponse(value: unknown): value is OpenAQRawResponse {
+  if (typeof value !== 'object' || value === null) return false;
+  const obj = value as Record<string, unknown>;
+  // OpenAQ v2 /latest responses always have a "results" array
+  return Array.isArray(obj['results']);
+}
+
+// ---------------------------------------------------------------------------
+
 /**
  * OpenAQ Service for fetching air quality data as a fallback provider
  */
@@ -54,7 +67,14 @@ export class OpenAQService {
         return null;
       }
 
-      const data: OpenAQRawResponse = await response.json();
+      const raw: unknown = await response.json();
+
+      if (!isOpenAQRawResponse(raw)) {
+        console.error('OpenAQ returned unexpected response shape');
+        return null;
+      }
+
+      const data: OpenAQRawResponse = raw;
 
       if (!data.results || data.results.length === 0) {
         console.error('OpenAQ API returned no results');

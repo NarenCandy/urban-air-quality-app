@@ -1,5 +1,38 @@
 import type { AQIData, WAQIRawResponse } from '../types';
 
+// ---------------------------------------------------------------------------
+// Runtime type guards – validate the shapes coming back from the WAQI API
+// before we let TypeScript treat them as typed objects.
+// ---------------------------------------------------------------------------
+
+/** Minimal guard for the /feed/ endpoint response */
+function isWAQIRawResponse(value: unknown): value is WAQIRawResponse {
+  if (typeof value !== 'object' || value === null) return false;
+  const obj = value as Record<string, unknown>;
+  return typeof obj['status'] === 'string';
+}
+
+interface WAQISearchData {
+  uid: number | string;
+  [key: string]: unknown;
+}
+
+interface WAQISearchResponse {
+  status: string;
+  data: WAQISearchData[];
+}
+
+/** Minimal guard for the /search/ endpoint response */
+function isWAQISearchResponse(value: unknown): value is WAQISearchResponse {
+  if (typeof value !== 'object' || value === null) return false;
+  const obj = value as Record<string, unknown>;
+  if (typeof obj['status'] !== 'string') return false;
+  if (!Array.isArray(obj['data'])) return false;
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+
 /**
  * WAQI Service for fetching air quality data from the World Air Quality Index API
  */
@@ -48,7 +81,14 @@ export class WAQIService {
         return null;
       }
 
-      const data: WAQIRawResponse = await response.json();
+      const raw: unknown = await response.json();
+
+      if (!isWAQIRawResponse(raw)) {
+        console.error('WAQI feed returned unexpected response shape');
+        return null;
+      }
+
+      const data: WAQIRawResponse = raw;
 
       if (data.status !== 'ok' || !data.data) {
         console.error('WAQI API returned error status:', data.status, data.data);
@@ -74,12 +114,20 @@ export class WAQIService {
         console.error('WAQI search error:', response.status, response.statusText);
         return null;
       }
-      const result = await response.json();
-      if (result.status !== 'ok' || !Array.isArray(result.data) || result.data.length === 0) {
+
+      const raw: unknown = await response.json();
+
+      if (!isWAQISearchResponse(raw)) {
+        console.error('WAQI search returned unexpected response shape');
         return null;
       }
+
+      if (raw.status !== 'ok' || raw.data.length === 0) {
+        return null;
+      }
+
       // Return the UID of the first matching station
-      return result.data[0].uid?.toString() ?? null;
+      return raw.data[0].uid?.toString() ?? null;
     } catch (e) {
       console.error('WAQI searchUid exception:', e);
       return null;
