@@ -7,6 +7,7 @@ import {
 } from '../services/aqiService';
 import { Location } from '../types';
 
+/** Provide selected-location AQI data and its loading and error state. */
 export function useAQI() {
   const {
     currentAQI,

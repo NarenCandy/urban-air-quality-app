@@ -49,6 +49,7 @@ interface ProfileState {
   getActiveProfileId: () => string | null;
 }
 
+/** Provide persisted profile state and its update actions. */
 export const useProfileStore = create<ProfileState>()(
   persist(
     (set, get) => ({

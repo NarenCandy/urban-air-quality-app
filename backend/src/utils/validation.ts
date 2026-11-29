@@ -18,6 +18,7 @@ export const locationQuerySchema = z.object({
   country: z.string().length(2).optional().default('IN'),
 });
 
+/** Validate location path and query values for AQI requests. */
 export const aqiLocationSchema = z.object({
   location: z
     .string()
@@ -31,6 +32,7 @@ export const aqiLocationSchema = z.object({
   includeNearby: z.boolean().optional().default(false),
 });
 
+/** Validate optional location or coordinates for recommendation requests. */
 export const recommendationQuerySchema = z
   .object({
     location: z
@@ -51,10 +53,12 @@ export const recommendationQuerySchema = z
     { message: 'A location or both coordinates are required' },
   );
 
+/** Validate the profile identifier used by profile routes. */
 export const profileIdSchema = z.object({
   id: z.string().uuid(),
 });
 
+/** Validate page and page-size query values. */
 export const paginationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional().default(1),
   limit: z.coerce.number().int().min(1).max(100).optional().default(20),

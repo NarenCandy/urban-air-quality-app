@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { AQIIndicatorProps, getAQICategory, AQI_CATEGORIES } from '../../types';
 
+/** Render an AQI value with its category color and optional details. */
 export function AQIIndicator({
   aqi,
   showDetails = false,
@@ -102,6 +103,7 @@ interface AQIIndicatorDetailedProps {
   stationName: string;
 }
 
+/** Render an AQI value alongside expanded pollutant and health details. */
 export function AQIIndicatorDetailed({
   aqi,
   pollutants,

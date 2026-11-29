@@ -70,6 +70,10 @@ To deploy, build with `npm run build`, then deploy `backend/` to Render and
 require major-version upgrades, so they are not force-applied without migration
 and regression testing.
 
+## Security
+
+`npm audit` reports 14 advisories. 13 are confined to devDependencies (`vitest`, `@vitest/coverage-v8`, `vite`, `tinypool` — test/build tooling only, never bundled or deployed to production) and carry zero production risk. The remaining 1 high-severity advisory is in `zod`, a production dependency used for request validation. No patch-level fix exists on the 3.x line (currently on the latest 3.x release); the available fix is `zod@4`, a breaking major version with API changes across every validation schema in this codebase. Upgrading it days before a submission deadline without time for full regression testing was judged a higher risk than the advisory itself — tracked as a follow-up.
+
 ## Deployment
 
 - Frontend: deploy `frontend/` to Vercel and set `VITE_API_URL` to the Render API base URL ending in `/api`.

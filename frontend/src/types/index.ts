@@ -1,4 +1,4 @@
-// AQI Types
+/** Hold the measured concentration for each supported pollutant. */
 export interface AQIPollutants {
   pm25: number;
   pm10: number;
@@ -8,6 +8,7 @@ export interface AQIPollutants {
   co: number;
 }
 
+/** Represent a current AQI reading, station, and pollutant measurements. */
 export interface AQIData {
   aqi: number;
   city: string;
@@ -36,6 +37,7 @@ export type AQICategory =
   | 'veryUnhealthy'
   | 'hazardous';
 
+/** Describe the text and colors associated with an AQI category. */
 export interface AQICategoryInfo {
   label: string;
   range: string;
@@ -44,6 +46,7 @@ export interface AQICategoryInfo {
   healthMessage: string;
 }
 
+/** Map every AQI band to its display range and health guidance. */
 export const AQI_CATEGORIES: Record<AQICategory, AQICategoryInfo> = {
   good: {
     label: 'Good',
@@ -91,6 +94,7 @@ export const AQI_CATEGORIES: Record<AQICategory, AQICategoryInfo> = {
   },
 };
 
+/** Classify a numeric AQI value into its display band. */
 export function getAQICategory(aqi: number): AQICategory {
   if (aqi <= 50) return 'good';
   if (aqi <= 100) return 'moderate';
@@ -101,6 +105,7 @@ export function getAQICategory(aqi: number): AQICategory {
 }
 
 // Location Types
+/** Represent a city or monitoring station and its coordinates. */
 export interface Location {
   id: string;
   name: string;
@@ -118,6 +123,7 @@ export type SubProfileType = 'child' | 'senior' | 'commuter' | 'general';
 export type CommuteMode =
   'walking' | 'cycling' | 'two-wheeler' | 'four-wheeler' | 'public_transport';
 
+/** Store the morning and evening commute time ranges. */
 export interface CommuteHours {
   morningStart: string; // HH:MM
   morningEnd: string;
@@ -125,6 +131,7 @@ export interface CommuteHours {
   eveningEnd: string;
 }
 
+/** Define the shared identity and sensitivity fields of a profile. */
 export interface BaseProfile {
   id: string;
   name: string;
@@ -134,6 +141,7 @@ export interface BaseProfile {
   updatedAt: string;
 }
 
+/** Add transport and commute schedule details to a commuter profile. */
 export interface CommuterProfile extends BaseProfile {
   subProfileType: 'commuter';
   commuteMode: CommuteMode;
@@ -148,11 +156,13 @@ export type RecommendationCategory =
 export type RecommendationPriority = 'high' | 'medium' | 'low';
 export type RiskLevel = 'low' | 'moderate' | 'high' | 'severe' | 'emergency';
 
+/** Summarize the expected health benefit of a recommendation. */
 export interface HealthImpact {
   exposureReduction: string;
   equivalentDays: string;
 }
 
+/** Describe an action and the AQI/profile conditions it addresses. */
 export interface Recommendation {
   category: RecommendationCategory;
   title: string;
@@ -164,6 +174,7 @@ export interface Recommendation {
   healthImpact?: HealthImpact;
 }
 
+/** Represent the recommendation summary returned by Gemini. */
 export interface GeminiRecommendationResponse {
   recommendations: Recommendation[];
   dominantPollutant: string;
@@ -172,12 +183,14 @@ export interface GeminiRecommendationResponse {
 }
 
 // API Response Types
+/** Describe an API error that may be retried by the client. */
 export interface ApiErrorResponse {
   error: string;
   message: string;
   retryable: boolean;
 }
 
+/** Wrap a successful payload or structured API error. */
 export interface APIResponse<T> {
   data: T;
   success: boolean;
@@ -185,6 +198,7 @@ export interface APIResponse<T> {
 }
 
 // Search result types
+/** Represent a selectable location-search result. */
 export interface SearchResult {
   id: string;
   name: string;
@@ -194,6 +208,7 @@ export interface SearchResult {
 }
 
 // Props Types for Components
+/** Configure the AQI indicator's value, size, and presentation. */
 export interface AQIIndicatorProps {
   aqi: number;
   showDetails?: boolean;
@@ -201,12 +216,14 @@ export interface AQIIndicatorProps {
   className?: string;
 }
 
+/** Supply profile data and optional interaction state to a profile badge. */
 export interface ProfileBadgeProps {
   profile: Profile;
   isActive?: boolean;
   onClick?: () => void;
 }
 
+/** Define profile choices and actions used by the profile selector. */
 export interface ProfileSelectorProps {
   profiles: Profile[];
   activeProfileId: string | null;
@@ -216,11 +233,13 @@ export interface ProfileSelectorProps {
   onDelete: (id: string) => void;
 }
 
+/** Supply a recommendation card's content and optional dismissal action. */
 export interface RecommendationCardProps {
   recommendation: Recommendation;
   onDismiss?: () => void;
 }
 
+/** Provide dashboard data and status values to dashboard consumers. */
 export interface DashboardProps {
   location: Location | null;
   aqi: AQIData | null;

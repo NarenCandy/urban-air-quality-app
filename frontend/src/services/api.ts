@@ -149,5 +149,6 @@ class ApiService {
   }
 }
 
+/** Shared API client for requests to the backend. */
 export const apiService = new ApiService();
 export default apiService;

@@ -14,6 +14,7 @@ const profileLabels: Record<string, string> = {
   general: 'Adult',
 };
 
+/** Display a profile identity and its active state. */
 export function ProfileBadge({
   profile,
   isActive = false,

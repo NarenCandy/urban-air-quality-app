@@ -51,6 +51,7 @@ function setCachedData<T>(key: string, data: T, location?: string): void {
   }
 }
 
+/** Fetch and cache AQI data for a city or coordinate-based location. */
 export async function fetchAQI(location: string | Location): Promise<AQIData> {
   let locationKey = '';
   let endpoint = '/aqi';
@@ -105,6 +106,7 @@ export async function fetchAQI(location: string | Location): Promise<AQIData> {
   }
 }
 
+/** Find matching locations for the supplied search text. */
 export async function searchLocations(
   query: string,
   signal?: AbortSignal,
@@ -140,6 +142,7 @@ export async function searchLocations(
   }
 }
 
+/** Resolve the browser's current coordinates to a supported location. */
 export async function getCurrentLocation(): Promise<Location | null> {
   return new Promise((resolve) => {
     if (!navigator.geolocation) {
@@ -172,10 +175,12 @@ export async function getCurrentLocation(): Promise<Location | null> {
   });
 }
 
+/** Remove cached AQI responses from the frontend service. */
 export function clearAQICache(): void {
   localStorage.removeItem(AQI_CACHE_KEY);
 }
 
+/** Remove cached location-search results from the frontend service. */
 export function clearLocationsCache(): void {
   localStorage.removeItem(LOCATIONS_CACHE_KEY);
 }

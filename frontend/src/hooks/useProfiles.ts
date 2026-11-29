@@ -3,6 +3,7 @@ import { useProfileStore } from '../store/profileStore';
 import { Profile } from '../types';
 import apiService from '../services/api';
 
+/** Expose profile state and profile-management actions to components. */
 export function useProfiles() {
   const {
     profiles,

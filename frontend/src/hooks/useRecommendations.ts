@@ -64,6 +64,7 @@ function setCachedRecommendations(
   }
 }
 
+/** Fetch and manage recommendations for the current AQI and profile. */
 export function useRecommendations() {
   const {
     recommendations,

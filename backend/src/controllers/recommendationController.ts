@@ -6,6 +6,7 @@ import { cacheService } from '../services/cacheService';
 import { profileController } from './profileController';
 import type { AQIData, Profile } from '../types';
 
+/** Build AQI recommendations using provider data and user profiles. */
 export class RecommendationController {
   private geminiService: GeminiService;
   private waqiService: WAQIService;
@@ -153,6 +154,7 @@ export class RecommendationController {
   }
 }
 
+/** Create a recommendation controller configured with optional provider keys. */
 export function getRecommendationController(
   geminiApiKey?: string,
   waqiApiKey?: string,

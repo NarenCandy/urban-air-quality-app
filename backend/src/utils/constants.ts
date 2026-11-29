@@ -3,6 +3,7 @@
  */
 
 // API Configuration
+/** Configure external provider endpoints and request behavior. */
 export const API_CONFIG = {
   WAQI: {
     BASE_URL: 'https://api.waqi.info/feed',
@@ -23,6 +24,7 @@ export const API_CONFIG = {
 };
 
 // Cache TTL values (in seconds)
+/** Set expiration durations for cached responses. */
 export const CACHE_TTL = {
   AQI: 300, // 5 minutes
   LOCATION_SEARCH: 86400, // 24 hours
@@ -30,6 +32,7 @@ export const CACHE_TTL = {
 };
 
 // Rate limiting
+/** Set global and route-specific request limits. */
 export const RATE_LIMIT = {
   WINDOW_MS: 60000, // 1 minute
   MAX_REQUESTS: 60, // per window
@@ -37,6 +40,7 @@ export const RATE_LIMIT = {
 };
 
 // Server configuration
+/** Configure the server port and allowed browser origins. */
 export const SERVER_CONFIG = {
   DEFAULT_PORT: 3000,
   CORS_ALLOWED_ORIGINS: [
@@ -48,6 +52,7 @@ export const SERVER_CONFIG = {
 };
 
 // HTTP Status codes
+/** Map named HTTP responses to their standard status codes. */
 export const HTTP_STATUS = {
   OK: 200,
   BAD_REQUEST: 400,
@@ -61,6 +66,7 @@ export const HTTP_STATUS = {
 };
 
 // Error codes
+/** Define stable error identifiers used in API responses. */
 export const ERROR_CODES = {
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   API_ERROR: 'API_ERROR',
@@ -72,6 +78,7 @@ export const ERROR_CODES = {
 } as const;
 
 // AQI thresholds for different categories
+/** Define the numeric boundaries for AQI categories. */
 export const AQI_THRESHOLDS = {
   GOOD: 50,
   MODERATE: 100,
@@ -82,6 +89,7 @@ export const AQI_THRESHOLDS = {
 };
 
 // Valid pollutants
+/** List pollutant identifiers accepted by the AQI domain. */
 export const VALID_POLLUTANTS = [
   'pm25',
   'pm10',
@@ -92,6 +100,7 @@ export const VALID_POLLUTANTS = [
 ] as const;
 
 // Profile types
+/** List supported household profile categories. */
 export const PROFILE_TYPES = {
   CHILD: 'child',
   SENIOR: 'senior',
@@ -100,6 +109,7 @@ export const PROFILE_TYPES = {
 } as const;
 
 // Commute modes
+/** List commute modes accepted for commuter profiles. */
 export const COMMUTE_MODES = [
   'walking',
   'cycling',
@@ -109,6 +119,7 @@ export const COMMUTE_MODES = [
 ] as const;
 
 // Recommendation categories
+/** List categories used to organize recommendations. */
 export const RECOMMENDATION_CATEGORIES = [
   'outdoor',
   'indoor',
@@ -118,9 +129,11 @@ export const RECOMMENDATION_CATEGORIES = [
 ] as const;
 
 // Recommendation priorities
+/** Order recommendation urgency levels from highest to lowest. */
 export const RECOMMENDATION_PRIORITIES = ['high', 'medium', 'low'] as const;
 
 // Risk levels
+/** List risk labels used in health recommendations. */
 export const RISK_LEVELS = [
   'low',
   'moderate',
@@ -130,12 +143,15 @@ export const RISK_LEVELS = [
 ] as const;
 
 // Supported countries for location search (ISO 2-letter codes)
+/** List ISO country codes supported by location search. */
 export const SUPPORTED_COUNTRIES = ['IN'] as const; // India only by default
 
 // Default country filter
+/** Select India as the default location-search country. */
 export const DEFAULT_COUNTRY = 'IN';
 
 // File paths
+/** Define project paths used by scripts and runtime configuration. */
 export const PATHS = {
   ROOT: './',
   SRC: './src',

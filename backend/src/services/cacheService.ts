@@ -89,4 +89,5 @@ export class CacheService {
 }
 
 // Singleton instance
+/** Shared cache service for AQI, location, and recommendation responses. */
 export const cacheService = new CacheService();

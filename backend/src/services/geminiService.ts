@@ -8,6 +8,7 @@ import type {
 import { validateGeminiResponse } from '../types/recommendation';
 import { API_CONFIG } from '../utils/constants';
 
+/** Generate profile-aware health recommendations using Gemini. */
 export class GeminiService {
   private genAI: GoogleGenerativeAI | null = null;
   private modelName: string;

@@ -32,6 +32,7 @@ const categoryLabels: Record<string, string> = {
   general: 'General',
 };
 
+/** Display one personalized health recommendation and its actions. */
 export const RecommendationCard = memo(function RecommendationCard({
   recommendation,
   onDismiss,

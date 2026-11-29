@@ -12,11 +12,10 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "baseUrl": ".",
     "paths": {
-      "@backend/*": ["backend/src/*"],
-      "@frontend/*": ["frontend/src/*"],
-      "@shared/*": ["shared/src/*"]
+      "@backend/*": ["./backend/src/*"],
+      "@frontend/*": ["./frontend/src/*"],
+      "@shared/*": ["./shared/src/*"]
     },
     "outDir": "./dist"
   },

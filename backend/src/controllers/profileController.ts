@@ -9,6 +9,7 @@ import {
 // In-memory profiles store for backend session/fallback
 const inMemoryProfiles = new Map<string, Profile>();
 
+/** Handle profile CRUD operations and in-memory fallback storage. */
 export class ProfileController {
   /**
    * GET /api/profiles
@@ -177,4 +178,5 @@ export class ProfileController {
   }
 }
 
+/** Shared profile controller used by the profile routes. */
 export const profileController = new ProfileController();

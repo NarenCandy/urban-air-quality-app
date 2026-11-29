@@ -145,6 +145,7 @@ export class AQIController {
  */
 let aqiController: AQIController | null = null;
 
+/** Return the shared AQI controller configured with the provider credentials. */
 export function getAQIcontroller(
   waqiApiKey: string,
   openaqApiKey?: string,

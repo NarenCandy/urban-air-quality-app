@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ProfileSelectorProps } from '../../types';
 import { ProfileBadge } from './ProfileBadge';
 
+/** Let users select, create, edit, or remove household profiles. */
 export function ProfileSelector({
   profiles,
   activeProfileId,
