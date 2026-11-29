@@ -27,28 +27,23 @@ export function AQIIndicator({
 }: AQIIndicatorProps) {
   const category = useMemo(() => getAQICategory(aqi), [aqi]);
   const categoryInfo = AQI_CATEGORIES[category];
-  const sizes = sizeClasses[size];
 
-  const bgColorClass = categoryInfo.bgColor;
 
+  const ringColors: Record<string, string> = { good: '#71e3bd', moderate: '#f3cf72', sensitive: '#f5a46d', unhealthy: '#f37b87', 'very-unhealthy': '#bc8cf3', hazardous: '#e85e83' };
+  const color = ringColors[category] || '#79e3cf';
+  const diameter = size === 'small' ? 68 : size === 'large' ? 148 : 108;
+  const stroke = size === 'small' ? 5 : 7;
+  const radius = (diameter - stroke * 2) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const progress = Math.max(0.08, Math.min(aqi / 300, 1));
   return (
-    <div
-      className={`flex flex-col items-center justify-center ${sizes.container} rounded-full ${bgColorClass} ${className}`}
-      role="img"
-      aria-label={`Air Quality Index: ${categoryInfo.label}, AQI: ${aqi}`}
-    >
-      <span className={`${sizes.text} font-bold text-white`}>
-        {aqi}
-      </span>
-      <span className={`${sizes.label} text-white/90 font-medium`}>
-        AQI
-      </span>
-      {showDetails && (
-        <div className="sr-only">
-          <p>Category: {categoryInfo.label}</p>
-          <p>Health Message: {categoryInfo.healthMessage}</p>
-        </div>
-      )}
+    <div className={`aqi-orb ${className}`} style={{ width: diameter, height: diameter }} role="img" aria-label={`Air Quality Index: ${categoryInfo.label}, AQI: ${aqi}`}>
+      <svg className="aqi-ring" width={diameter} height={diameter} viewBox={`0 0 ${diameter} ${diameter}`} aria-hidden="true">
+        <circle cx={diameter/2} cy={diameter/2} r={radius} fill="none" stroke="rgba(148,163,184,.12)" strokeWidth={stroke} />
+        <circle cx={diameter/2} cy={diameter/2} r={radius} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${circumference * progress} ${circumference}`} transform={`rotate(-90 ${diameter/2} ${diameter/2})`} className="aqi-progress" />
+      </svg>
+      <div className="aqi-orb-center"><span className="aqi-value" style={{fontSize:size==='small'?'1.3rem':size==='large'?'2.5rem':'1.9rem'}}>{aqi}</span><span className="aqi-unit">AQI</span></div>
+      {showDetails && <div className="sr-only"><p>Category: {categoryInfo.label}</p><p>Health Message: {categoryInfo.healthMessage}</p></div>}
     </div>
   );
 }

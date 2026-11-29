@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { Dashboard } from './pages/Dashboard';
 import { LocationSearch } from './pages/LocationSearch';
 import { ProfileManagement } from './pages/ProfileManagement';
@@ -6,23 +6,24 @@ import { DailyPlan } from './pages/DailyPlan';
 import { useProfileStore } from './store/profileStore';
 
 const navItems = [
-  { path: '/', label: 'Dashboard', icon: '📊' },
-  { path: '/search', label: 'Search', icon: '🔍' },
-  { path: '/daily-plan', label: 'Daily Plan', icon: '📅' },
-  { path: '/profiles', label: 'Profiles', icon: '👥' },
+  { path: '/', label: 'Overview', icon: '◈' },
+  { path: '/search', label: 'Explore', icon: '⌕' },
+  { path: '/daily-plan', label: 'Daily outlook', icon: '◷' },
+  { path: '/profiles', label: 'Profiles', icon: '◎' },
 ];
 
 function Navigation() {
+  const pathname = useLocation().pathname;
   const { getActiveProfile } = useProfileStore();
   const activeProfile = getActiveProfile();
 
   return (
     <nav
-      className="bg-white border-b border-gray-200 sticky top-0 z-30"
+      className="sticky top-0 z-30"
       role="navigation"
       aria-label="Main navigation"
     >
-      <div className="max-w-4xl mx-auto px-4">
+      <div className="max-w-6xl mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo/Brand */}
           <Link
@@ -30,8 +31,8 @@ function Navigation() {
             className="flex items-center gap-2 text-lg font-bold text-gray-900"
             aria-label="Urban Air Quality Assistant - Home"
           >
-            <span className="text-2xl" aria-hidden="true">🌬️</span>
-            <span className="hidden sm:inline">Air Quality</span>
+            <span className="brand-mark" aria-hidden="true">✳</span>
+            <span>Atmos<span style={{color:"#79e3cf"}}>IQ</span><span className="hidden sm:inline text-xs ml-2 font-normal text-gray-500">AIR INTELLIGENCE</span></span>
           </Link>
 
           {/* Active Profile Indicator */}
@@ -53,12 +54,12 @@ function Navigation() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`p-2 rounded-lg text-sm font-medium transition-colors ${location.pathname === item.path
+                className={`p-2 rounded-lg text-sm font-medium transition-colors ${pathname === item.path
                     ? 'bg-blue-100 text-blue-700'
                     : 'text-gray-600 hover:bg-gray-100'
                   }`}
                 role="tab"
-                aria-selected={location.pathname === item.path}
+                aria-selected={pathname === item.path}
                 aria-label={item.label}
               >
                 <span className="text-lg" aria-hidden="true">{item.icon}</span>
@@ -72,12 +73,12 @@ function Navigation() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${location.pathname === item.path
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${pathname === item.path
                     ? 'bg-blue-100 text-blue-700'
                     : 'text-gray-600 hover:bg-gray-100'
                   }`}
                 role="tab"
-                aria-selected={location.pathname === item.path}
+                aria-selected={pathname === item.path}
               >
                 <span className="mr-1.5" aria-hidden="true">{item.icon}</span>
                 {item.label}
@@ -92,12 +93,12 @@ function Navigation() {
 
 function AppContent() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <Navigation />
 
       <main
         id="main-content"
-        className="max-w-4xl mx-auto px-4 py-6"
+        className="max-w-6xl mx-auto px-4 py-6"
         tabIndex={-1}
       >
         <Routes>
@@ -109,8 +110,8 @@ function AppContent() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-gray-200 bg-white mt-auto">
-        <div className="max-w-4xl mx-auto px-4 py-4">
+      <footer className="mt-auto">
+        <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
             <p>
               Air Quality Data provided by{' '}
