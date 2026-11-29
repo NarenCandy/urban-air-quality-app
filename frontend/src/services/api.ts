@@ -1,6 +1,6 @@
 import { APIResponse, ApiErrorResponse } from '../types';
 
-const VITE_API_URL = (import.meta.env.API_URL as string) || 'http://localhost:3000/api';
+const VITE_API_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3000/api';
 
 interface RequestOptions {
   method?: string;
