@@ -1,10 +1,9 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from 'uuid';
+import type { Profile, CommuterProfile } from '../types/profile';
 import {
   profileCreateInputSchema,
   profileUpdateInputSchema,
-  Profile,
-  CommuterProfile,
 } from '../types/profile';
 
 // In-memory profiles store for backend session/fallback
@@ -14,7 +13,11 @@ export class ProfileController {
   /**
    * GET /api/profiles
    */
-  async getProfiles(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async getProfiles(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
     try {
       const profiles = Array.from(inMemoryProfiles.values());
       res.json({
@@ -30,7 +33,11 @@ export class ProfileController {
   /**
    * POST /api/profiles
    */
-  async createProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async createProfile(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
     try {
       const validation = profileCreateInputSchema.safeParse(req.body);
       if (!validation.success) {
@@ -93,7 +100,11 @@ export class ProfileController {
   /**
    * PUT /api/profiles/:id
    */
-  async updateProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async updateProfile(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
     try {
       const { id } = req.params;
       const existing = inMemoryProfiles.get(id);
@@ -142,7 +153,11 @@ export class ProfileController {
   /**
    * DELETE /api/profiles/:id
    */
-  async deleteProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async deleteProfile(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
     try {
       const { id } = req.params;
       inMemoryProfiles.delete(id);

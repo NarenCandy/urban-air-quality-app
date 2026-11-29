@@ -28,7 +28,13 @@ export interface AQIData {
 }
 
 // AQI Category types based on requirement 12.4
-export type AQICategory = 'good' | 'moderate' | 'sensitive' | 'unhealthy' | 'veryUnhealthy' | 'hazardous';
+export type AQICategory =
+  | 'good'
+  | 'moderate'
+  | 'sensitive'
+  | 'unhealthy'
+  | 'veryUnhealthy'
+  | 'hazardous';
 
 export interface AQICategoryInfo {
   label: string;
@@ -58,7 +64,8 @@ export const AQI_CATEGORIES: Record<AQICategory, AQICategoryInfo> = {
     range: '101-150',
     color: 'text-aqi-orange-800',
     bgColor: 'bg-aqi-orange-500',
-    healthMessage: 'Children, elderly, and those with respiratory conditions should limit outdoor exertion',
+    healthMessage:
+      'Children, elderly, and those with respiratory conditions should limit outdoor exertion',
   },
   unhealthy: {
     label: 'Unhealthy',
@@ -79,7 +86,8 @@ export const AQI_CATEGORIES: Record<AQICategory, AQICategoryInfo> = {
     range: '301+',
     color: 'text-aqi-hazardous-800',
     bgColor: 'bg-aqi-hazardous-500',
-    healthMessage: 'Health alert: everyone may experience serious health effects',
+    healthMessage:
+      'Health alert: everyone may experience serious health effects',
   },
 };
 
@@ -107,7 +115,8 @@ export interface Location {
 // Profile Types based on requirement 3 and Appendix A
 export type SubProfileType = 'child' | 'senior' | 'commuter' | 'general';
 
-export type CommuteMode = 'walking' | 'cycling' | 'two-wheeler' | 'four-wheeler' | 'public_transport';
+export type CommuteMode =
+  'walking' | 'cycling' | 'two-wheeler' | 'four-wheeler' | 'public_transport';
 
 export interface CommuteHours {
   morningStart: string; // HH:MM
@@ -134,7 +143,8 @@ export interface CommuterProfile extends BaseProfile {
 export type Profile = BaseProfile | CommuterProfile;
 
 // Recommendation Types based on requirements 5, 6, 7, 8
-export type RecommendationCategory = 'outdoor' | 'indoor' | 'commute' | 'health' | 'general';
+export type RecommendationCategory =
+  'outdoor' | 'indoor' | 'commute' | 'health' | 'general';
 export type RecommendationPriority = 'high' | 'medium' | 'low';
 export type RiskLevel = 'low' | 'moderate' | 'high' | 'severe' | 'emergency';
 

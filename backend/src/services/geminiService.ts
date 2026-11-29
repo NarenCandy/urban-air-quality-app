@@ -1,5 +1,10 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import type { AQIData, Profile, GeminiRecommendationResponse } from '../types';
+import type {
+  AQIData,
+  CommuterProfile,
+  Profile,
+  GeminiRecommendationResponse,
+} from '../types';
 import { validateGeminiResponse } from '../types/recommendation';
 import { API_CONFIG } from '../utils/constants';
 
@@ -21,7 +26,7 @@ export class GeminiService {
    */
   public buildPrompt(aqiData: AQIData, profile: Profile): string {
     const isCommuter = profile.subProfileType === 'commuter';
-    const commuter = isCommuter ? (profile as any) : null;
+    const commuter = isCommuter ? (profile as CommuterProfile) : null;
     const profileDetails = commuter
       ? `Commuter using ${commuter.commuteMode}, morning commute: ${commuter.commuteHours.morningStart}-${commuter.commuteHours.morningEnd}, evening commute: ${commuter.commuteHours.eveningStart}-${commuter.commuteHours.eveningEnd}`
       : `${profile.subProfileType} profile`;
@@ -70,7 +75,7 @@ Respond strictly with a JSON object with this exact structure:
    */
   async generateRecommendations(
     aqiData: AQIData,
-    profile: Profile
+    profile: Profile,
   ): Promise<GeminiRecommendationResponse> {
     if (!this.genAI) {
       throw new Error('GOOGLE_API_KEY is not configured');
@@ -84,14 +89,20 @@ Respond strictly with a JSON object with this exact structure:
 
     // Timeout promise
     const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('Gemini API call timed out')), this.timeoutMs)
+      setTimeout(
+        () => reject(new Error('Gemini API call timed out')),
+        this.timeoutMs,
+      ),
     );
 
-    const callPromise = (async () => {
+    const callPromise = (async (): Promise<GeminiRecommendationResponse> => {
       const result = await model.generateContent(prompt);
       let text = result.response.text();
       // Clean possible markdown code fences
-      text = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      text = text
+        .replace(/^```json\s*/i, '')
+        .replace(/```\s*$/i, '')
+        .trim();
       const parsed = JSON.parse(text);
       return validateGeminiResponse(parsed);
     })();

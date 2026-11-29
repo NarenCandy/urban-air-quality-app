@@ -1,6 +1,10 @@
 import { useCallback } from 'react';
 import { useProfileStore } from '../store/profileStore';
-import { fetchAQI, getCurrentLocation, clearAQICache } from '../services/aqiService';
+import {
+  fetchAQI,
+  getCurrentLocation,
+  clearAQICache,
+} from '../services/aqiService';
 import { Location } from '../types';
 
 export function useAQI() {
@@ -37,7 +41,8 @@ export function useAQI() {
 
         return data;
       } catch (error) {
-        const message = error instanceof Error ? error.message : (error as any)?.message || 'Failed to fetch AQI data';
+        const message =
+          error instanceof Error ? error.message : 'Failed to fetch AQI data';
         setAQIErrror(message);
         // Do not throw unhandled promise rejection to caller
         return null;
@@ -45,7 +50,7 @@ export function useAQI() {
         setLoadingAQI(false);
       }
     },
-    [setCurrentAQI, setSelectedLocation, setLoadingAQI, setAQIErrror]
+    [setCurrentAQI, setSelectedLocation, setLoadingAQI, setAQIErrror],
   );
 
   const detectCurrentLocation = useCallback(async () => {
@@ -61,7 +66,8 @@ export function useAQI() {
         setAQIErrror('Unable to detect your location. Please search manually.');
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Location detection failed';
+      const message =
+        error instanceof Error ? error.message : 'Location detection failed';
       setAQIErrror(message);
     } finally {
       setLoadingAQI(false);

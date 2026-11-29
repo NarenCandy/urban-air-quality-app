@@ -33,21 +33,6 @@ export interface ApiError {
   requestId?: string;
 }
 
-// Environment Types
-export interface Environment {
-  WAQI_API_KEY: string;
-  GOOGLE_API_KEY: string;
-  OPENAQ_API_KEY?: string;
-  PORT: number;
-  NODE_ENV: 'development' | 'production' | 'test';
-  CORS_ORIGIN: string;
-  RATE_LIMIT_WINDOW_MS: number;
-  RATE_LIMIT_MAX_REQUESTS: number;
-  CACHE_TTL_AQI: number;
-  CACHE_TTL_LOCATION: number;
-  CACHE_TTL_RECOMMENDATIONS: number;
-}
-
 // Controller Types
 export interface ControllerContext {
   requestId: string;

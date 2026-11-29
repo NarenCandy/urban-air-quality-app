@@ -5,19 +5,51 @@ import { z } from 'zod';
  * Common validation schemas
  */
 export const locationQuerySchema = z.object({
-  q: z.string().min(1).max(200).trim(),
+  q: z
+    .string()
+    .transform((value) => sanitizeInput(value))
+    .pipe(
+      z
+        .string()
+        .min(2)
+        .max(80)
+        .regex(/^[a-zA-Z0-9\s,.'()&-]+$/),
+    ),
   country: z.string().length(2).optional().default('IN'),
 });
 
 export const aqiLocationSchema = z.object({
-  location: z.string().min(1).max(200).trim(),
+  location: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[a-zA-Z0-9\s,.'()&-]+$/)
+    .optional(),
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lon: z.coerce.number().min(-180).max(180).optional(),
   includeNearby: z.boolean().optional().default(false),
 });
 
-export const recommendationQuerySchema = z.object({
-  location: z.string().min(1).max(200).trim(),
-  profileId: z.string().uuid(),
-});
+export const recommendationQuerySchema = z
+  .object({
+    location: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .regex(/^[a-zA-Z0-9\s,.'()&-]+$/)
+      .optional(),
+    lat: z.coerce.number().min(-90).max(90).optional(),
+    lon: z.coerce.number().min(-180).max(180).optional(),
+    profileId: z.string().uuid(),
+  })
+  .refine(
+    (query) =>
+      Boolean(query.location) ||
+      (query.lat !== undefined && query.lon !== undefined),
+    { message: 'A location or both coordinates are required' },
+  );
 
 export const profileIdSchema = z.object({
   id: z.string().uuid(),
@@ -40,13 +72,13 @@ export function validateLocationName(input: string): string {
     throw new Error('Location name cannot be empty');
   }
 
-  if (sanitized.length > 200) {
-    throw new Error('Location name is too long (max 200 characters)');
+  if (sanitized.length > 80) {
+    throw new Error('Location name is too long (max 80 characters)');
   }
 
   if (!locationPattern.test(sanitized)) {
     throw new Error(
-      'Location name contains invalid characters. Only alphanumeric, spaces, commas, hyphens, and basic punctuation are allowed.'
+      'Location name contains invalid characters. Only alphanumeric, spaces, commas, hyphens, and basic punctuation are allowed.',
     );
   }
 
@@ -90,9 +122,10 @@ export function generateCacheKey(...parts: string[]): string {
 /**
  * Parse location string (city name, coordinates, or station ID)
  */
-export function parseLocation(
-  location: string
-): { type: 'city' | 'coordinates' | 'station'; value: string } {
+export function parseLocation(location: string): {
+  type: 'city' | 'coordinates' | 'station';
+  value: string;
+} {
   // Check if it's coordinates (e.g., "28.6139,77.209")
   const coordPattern = /^(-?\d+\.?\d*),(-?\d+\.?\d*)$/;
   const coordMatch = location.match(coordPattern);
@@ -127,8 +160,10 @@ export function formatTimeDiff(date1: Date, date2: Date): string {
   const diffDays = Math.floor(diffMs / 86400000);
 
   if (diffMins < 1) return 'just now';
-  if (diffMins < 60) return `${diffMins} minute${diffMins === 1 ? '' : 's'} ago`;
-  if (diffHours < 24) return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`;
+  if (diffMins < 60)
+    return `${diffMins} minute${diffMins === 1 ? '' : 's'} ago`;
+  if (diffHours < 24)
+    return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`;
   return `${diffDays} day${diffDays === 1 ? '' : 's'} ago`;
 }
 
@@ -146,7 +181,7 @@ export function truncate(str: string, maxLength: number): string {
 export async function retryWithBackoff<T>(
   fn: () => Promise<T>,
   maxRetries: number = 3,
-  baseDelayMs: number = 1000
+  baseDelayMs: number = 1000,
 ): Promise<T> {
   let lastError: Error | undefined;
 

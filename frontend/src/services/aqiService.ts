@@ -3,7 +3,7 @@ import { AQIData, Location, SearchResult } from '../types';
 
 const AQI_CACHE_KEY = 'uaqa_aqi_cache';
 const LOCATIONS_CACHE_KEY = 'uaqa_locations_cache';
-const CACHE_TTL = 30 * 60 * 1000; // 30 minutes in milliseconds
+const CACHE_TTL = 5 * 60 * 1000;
 
 interface CacheEntry<T> {
   data: T;
@@ -36,7 +36,9 @@ function getCachedData<T>(key: string, location?: string): T | null {
 function setCachedData<T>(key: string, data: T, location?: string): void {
   try {
     const cache = localStorage.getItem(key);
-    const cached: Record<string, CacheEntry<T>> = cache ? JSON.parse(cache) : {};
+    const cached: Record<string, CacheEntry<T>> = cache
+      ? JSON.parse(cache)
+      : {};
 
     cached[location || 'default'] = {
       data,
@@ -103,7 +105,10 @@ export async function fetchAQI(location: string | Location): Promise<AQIData> {
   }
 }
 
-export async function searchLocations(query: string): Promise<SearchResult[]> {
+export async function searchLocations(
+  query: string,
+  signal?: AbortSignal,
+): Promise<SearchResult[]> {
   if (!query.trim()) return [];
 
   const queryKey = query.toLowerCase().trim();
@@ -113,9 +118,13 @@ export async function searchLocations(query: string): Promise<SearchResult[]> {
   }
 
   try {
-    const response = await apiService.get<SearchResult[]>('/locations/search', {
-      q: query,
-    });
+    const response = await apiService.get<SearchResult[]>(
+      '/locations/search',
+      {
+        q: query,
+      },
+      signal,
+    );
 
     if (response.success && response.data) {
       setCachedData(LOCATIONS_CACHE_KEY, response.data, queryKey);
@@ -123,8 +132,11 @@ export async function searchLocations(query: string): Promise<SearchResult[]> {
     }
 
     return [];
-  } catch {
-    return [];
+  } catch (error) {
+    if (signal?.aborted) {
+      throw error;
+    }
+    throw error;
   }
 }
 
@@ -155,7 +167,7 @@ export async function getCurrentLocation(): Promise<Location | null> {
         enableHighAccuracy: true,
         timeout: 10000,
         maximumAge: 300000, // 5 minutes
-      }
+      },
     );
   });
 }

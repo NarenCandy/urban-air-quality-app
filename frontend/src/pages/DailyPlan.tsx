@@ -80,7 +80,9 @@ export function DailyPlan() {
       else if (hour >= 14 && hour < 17) {
         status = isHighPollution ? 'caution' : 'good';
         activity = 'Afternoon';
-        recommendation = isHighPollution ? 'Limit outdoor exposure' : 'Good time for outdoor activities';
+        recommendation = isHighPollution
+          ? 'Limit outdoor exposure'
+          : 'Good time for outdoor activities';
       }
       // Evening commute (17-20)
       else if (hour >= 17 && hour < 20) {
@@ -102,12 +104,15 @@ export function DailyPlan() {
       else {
         status = isVeryHighPollution ? 'caution' : 'good';
         activity = 'Evening';
-        recommendation = isVeryHighPollution ? 'Keep windows closed' : 'Good time for ventilation';
+        recommendation = isVeryHighPollution
+          ? 'Keep windows closed'
+          : 'Good time for ventilation';
       }
 
       hours.push({
         hour,
-        timeLabel: hour === 12 ? '12 PM' : hour > 12 ? `${hour - 12} PM` : `${hour} AM`,
+        timeLabel:
+          hour === 12 ? '12 PM' : hour > 12 ? `${hour - 12} PM` : `${hour} AM`,
         status,
         activity,
         recommendation,
@@ -147,20 +152,36 @@ export function DailyPlan() {
 
       {/* Header */}
       <header>
-        <Link to="/" className="text-blue-600 hover:text-blue-800 flex items-center gap-2 mb-4">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+        <Link
+          to="/"
+          className="text-blue-600 hover:text-blue-800 flex items-center gap-2 mb-4"
+        >
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
           </svg>
           Back to Dashboard
         </Link>
         <h1 className="text-2xl font-bold text-gray-900">Daily Plan</h1>
         <p className="text-gray-500 mt-1">
           {selectedLocation?.name || 'Select a location'} •{' '}
-          {activeProfile ? `For ${activeProfile.name}` : 'Create a profile for personalized plan'}
+          {activeProfile
+            ? `For ${activeProfile.name}`
+            : 'Create a profile for personalized plan'}
         </p>
       </header>
 
-      <main id="main-content" className="space-y-6">
+      <div className="space-y-6">
         {/* AQI Summary Card */}
         {isLoadingAQI ? (
           <div className="card animate-pulse">
@@ -182,13 +203,18 @@ export function DailyPlan() {
                 </h2>
                 {aqiInfo && (
                   <>
-                    <p className={`font-medium ${aqiInfo.color}`}>{aqiInfo.label}</p>
-                    <p className="text-sm text-gray-500 mt-1">{aqiInfo.healthMessage}</p>
+                    <p className={`font-medium ${aqiInfo.color}`}>
+                      {aqiInfo.label}
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1">
+                      {aqiInfo.healthMessage}
+                    </p>
                   </>
                 )}
                 {activeProfile && (
                   <p className="text-sm text-blue-600 mt-2">
-                    Optimized for {activeProfile.name} ({activeProfile.subProfileType})
+                    Optimized for {activeProfile.name} (
+                    {activeProfile.subProfileType})
                   </p>
                 )}
               </div>
@@ -196,7 +222,9 @@ export function DailyPlan() {
           </div>
         ) : (
           <div className="card text-center py-8">
-            <p className="text-gray-500 mb-4">Select a location to see your daily plan</p>
+            <p className="text-gray-500 mb-4">
+              Select a location to see your daily plan
+            </p>
             <button
               type="button"
               onClick={() => navigate('/search')}
@@ -210,15 +238,24 @@ export function DailyPlan() {
         {/* Legend */}
         <div className="flex flex-wrap gap-4 text-sm">
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-green-500" aria-hidden="true"></span>
+            <span
+              className="w-3 h-3 rounded-full bg-green-500"
+              aria-hidden="true"
+            ></span>
             <span className="text-gray-600">Safe for outdoor activity</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-yellow-500" aria-hidden="true"></span>
+            <span
+              className="w-3 h-3 rounded-full bg-yellow-500"
+              aria-hidden="true"
+            ></span>
             <span className="text-gray-600">Caution advised</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-red-500" aria-hidden="true"></span>
+            <span
+              className="w-3 h-3 rounded-full bg-red-500"
+              aria-hidden="true"
+            ></span>
             <span className="text-gray-600">Avoid outdoor exposure</span>
           </div>
         </div>
@@ -226,7 +263,9 @@ export function DailyPlan() {
         {/* Timeline Schedule */}
         {schedule.length > 0 && (
           <div className="card overflow-hidden">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Today's Schedule</h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">
+              Today's Schedule
+            </h2>
 
             <div
               className="space-y-2"
@@ -247,8 +286,12 @@ export function DailyPlan() {
                     </div>
 
                     <div className="flex-1">
-                      <p className={`font-medium ${colors.text}`}>{slot.activity}</p>
-                      <p className="text-sm text-gray-600">{slot.recommendation}</p>
+                      <p className={`font-medium ${colors.text}`}>
+                        {slot.activity}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {slot.recommendation}
+                      </p>
                     </div>
 
                     <div
@@ -273,11 +316,16 @@ export function DailyPlan() {
                 <>
                   <li className="flex items-start gap-2">
                     <span aria-hidden="true">🏫</span>
-                    <span>Check school outdoor activity schedule - keep child indoors when AQI &gt; 100</span>
+                    <span>
+                      Check school outdoor activity schedule - keep child
+                      indoors when AQI &gt; 100
+                    </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span aria-hidden="true">😷</span>
-                    <span>Use N95 mask for outdoor exposure when AQI &gt; 150</span>
+                    <span>
+                      Use N95 mask for outdoor exposure when AQI &gt; 150
+                    </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span aria-hidden="true">🏠</span>
@@ -289,7 +337,9 @@ export function DailyPlan() {
                 <>
                   <li className="flex items-start gap-2">
                     <span aria-hidden="true">💊</span>
-                    <span>Take respiratory medications before outdoor exposure</span>
+                    <span>
+                      Take respiratory medications before outdoor exposure
+                    </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span aria-hidden="true">🏠</span>
@@ -305,11 +355,15 @@ export function DailyPlan() {
                 <>
                   <li className="flex items-start gap-2">
                     <span aria-hidden="true">⏰</span>
-                    <span>Consider shifting commute to avoid peak pollution hours</span>
+                    <span>
+                      Consider shifting commute to avoid peak pollution hours
+                    </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span aria-hidden="true">🚗</span>
-                    <span>Use vehicle cabin air filter and keep windows closed</span>
+                    <span>
+                      Use vehicle cabin air filter and keep windows closed
+                    </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span aria-hidden="true">🎭</span>
@@ -320,7 +374,10 @@ export function DailyPlan() {
               {activeProfile.hasRespiratoryCondition && (
                 <li className="flex items-start gap-2">
                   <span aria-hidden="true">⚠️</span>
-                  <span>Lower threshold for all outdoor activities - be more cautious</span>
+                  <span>
+                    Lower threshold for all outdoor activities - be more
+                    cautious
+                  </span>
                 </li>
               )}
             </ul>
@@ -334,10 +391,12 @@ export function DailyPlan() {
               🌬️ Good Time for Natural Ventilation
             </h3>
             <p className="text-sm text-green-800">
-              With current air quality ({currentAQI.aqi} AQI), it's a good time to open windows
-              for natural ventilation. Best during cooler hours of early morning or evening.
+              With current air quality ({currentAQI.aqi} AQI), it's a good time
+              to open windows for natural ventilation. Best during cooler hours
+              of early morning or evening.
               <br />
-              <strong>Recommended duration:</strong> 15-30 minutes of cross-ventilation.
+              <strong>Recommended duration:</strong> 15-30 minutes of
+              cross-ventilation.
             </p>
           </div>
         )}
@@ -348,10 +407,12 @@ export function DailyPlan() {
               🌬️ Ventilation Caution
             </h3>
             <p className="text-sm text-yellow-800">
-              With current air quality ({currentAQI.aqi} AQI), limit natural ventilation.
-              Consider using air purifiers instead of opening windows.
+              With current air quality ({currentAQI.aqi} AQI), limit natural
+              ventilation. Consider using air purifiers instead of opening
+              windows.
               <br />
-              <strong>When AQI improves:</strong> Ventilate during 5-7 AM and after 7 PM.
+              <strong>When AQI improves:</strong> Ventilate during 5-7 AM and
+              after 7 PM.
             </p>
           </div>
         )}
@@ -365,7 +426,9 @@ export function DailyPlan() {
             <div className="grid sm:grid-cols-3 gap-4 text-sm">
               <div className="p-3 bg-white rounded-lg">
                 <p className="font-medium text-red-800">N95 / KN95</p>
-                <p className="text-gray-600 mt-1">Recommended for outdoor exposure</p>
+                <p className="text-gray-600 mt-1">
+                  Recommended for outdoor exposure
+                </p>
               </div>
               <div className="p-3 bg-white rounded-lg">
                 <p className="font-medium text-red-800">N99 / P100</p>
@@ -373,12 +436,14 @@ export function DailyPlan() {
               </div>
               <div className="p-3 bg-white rounded-lg">
                 <p className="font-medium text-red-800">Surgical Mask</p>
-                <p className="text-gray-600 mt-1">Minimal protection, better than nothing</p>
+                <p className="text-gray-600 mt-1">
+                  Minimal protection, better than nothing
+                </p>
               </div>
             </div>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

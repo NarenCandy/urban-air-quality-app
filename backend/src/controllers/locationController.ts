@@ -1,11 +1,16 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { cacheService } from '../services/cacheService';
 import type { Location } from '../types';
 
 /**
  * Curated list of Indian cities with real state names and geo-coordinates
  */
-const INDIAN_CITIES: Array<{ name: string; state: string; lat: number; lon: number }> = [
+const INDIAN_CITIES: Array<{
+  name: string;
+  state: string;
+  lat: number;
+  lon: number;
+}> = [
   // Tamil Nadu
   { name: 'Chennai', state: 'Tamil Nadu', lat: 13.0827, lon: 80.2707 },
   { name: 'Coimbatore', state: 'Tamil Nadu', lat: 11.0168, lon: 76.9558 },
@@ -44,7 +49,12 @@ const INDIAN_CITIES: Array<{ name: string; state: string; lat: number; lon: numb
   // Telangana & Andhra Pradesh
   { name: 'Hyderabad', state: 'Telangana', lat: 17.385, lon: 78.4867 },
   { name: 'Warangal', state: 'Telangana', lat: 17.9689, lon: 79.5941 },
-  { name: 'Visakhapatnam', state: 'Andhra Pradesh', lat: 17.6868, lon: 83.2185 },
+  {
+    name: 'Visakhapatnam',
+    state: 'Andhra Pradesh',
+    lat: 17.6868,
+    lon: 83.2185,
+  },
   { name: 'Vijayawada', state: 'Andhra Pradesh', lat: 16.5062, lon: 80.648 },
 
   // West Bengal
@@ -115,7 +125,7 @@ export class LocationController {
   async searchLocations(
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> {
     try {
       const query = (req.query.q as string)?.trim();
@@ -194,16 +204,43 @@ export class LocationController {
         clearTimeout(timeout);
 
         if (resp.ok) {
-          const body: any = await resp.json();
-          if (body.status === 'ok' && Array.isArray(body.data)) {
+          const body: unknown = await resp.json();
+          if (
+            typeof body === 'object' &&
+            body !== null &&
+            'status' in body &&
+            body.status === 'ok' &&
+            'data' in body &&
+            Array.isArray(body.data)
+          ) {
             for (const item of body.data) {
-              const stationName = item.station?.name || '';
-              const stationCountry = (item.station?.country || '').toUpperCase();
+              if (
+                typeof item !== 'object' ||
+                item === null ||
+                !('station' in item)
+              ) {
+                continue;
+              }
+              const station = item.station;
+              if (typeof station !== 'object' || station === null) {
+                continue;
+              }
+              const stationRecord = station as Record<string, unknown>;
+              const stationName =
+                typeof stationRecord.name === 'string'
+                  ? stationRecord.name
+                  : '';
+              const stationCountry =
+                typeof stationRecord.country === 'string'
+                  ? stationRecord.country.toUpperCase()
+                  : '';
+              const geo = stationRecord.geo;
+              const itemRecord = item as Record<string, unknown>;
               const isIndia =
                 stationCountry === 'IN' ||
                 stationCountry === 'INDIA' ||
                 /,\s*(India|Delhi|Tamil Nadu|Maharashtra|Karnataka|Kerala|Gujarat|Punjab|Haryana|Rajasthan|Uttar Pradesh|Telangana|Andhra Pradesh|West Bengal)/i.test(
-                  stationName
+                  stationName,
                 );
 
               // Strictly reject non-Indian stations (e.g. Salem, Oregon, USA)
@@ -211,18 +248,22 @@ export class LocationController {
                 continue;
               }
 
-              if (Array.isArray(item.station?.geo) && item.station.geo.length === 2) {
-                const lat = item.station.geo[0];
-                const lon = item.station.geo[1];
+              if (
+                Array.isArray(geo) &&
+                geo.length === 2 &&
+                typeof geo[0] === 'number' &&
+                typeof geo[1] === 'number'
+              ) {
+                const [lat, lon] = geo;
                 const exists = results.some(
                   (r) =>
                     r.name.toLowerCase() === stationName.toLowerCase() ||
                     (Math.abs(r.coordinates.lat - lat) < 0.05 &&
-                      Math.abs(r.coordinates.lon - lon) < 0.05)
+                      Math.abs(r.coordinates.lon - lon) < 0.05),
                 );
                 if (!exists) {
                   results.push({
-                    id: String(item.uid || item.station?.name),
+                    id: String(itemRecord.uid || stationName),
                     name: stationName,
                     city: stationName.split(',')[0].trim(),
                     country: 'IN',
@@ -259,13 +300,20 @@ export class LocationController {
   async geocode(
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> {
     try {
       const lat = parseFloat(req.query.lat as string);
       const lon = parseFloat(req.query.lon as string);
 
-      if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+      if (
+        isNaN(lat) ||
+        isNaN(lon) ||
+        lat < -90 ||
+        lat > 90 ||
+        lon < -180 ||
+        lon > 180
+      ) {
         res.status(400).json({
           success: false,
           error: {
@@ -291,7 +339,10 @@ export class LocationController {
 
       const location: Location = {
         id: `geo-${lat.toFixed(4)}-${lon.toFixed(4)}`,
-        name: minDistance < 1.0 ? `${closestCity.name}, ${closestCity.state}` : `Location (${lat.toFixed(2)}, ${lon.toFixed(2)})`,
+        name:
+          minDistance < 1.0
+            ? `${closestCity.name}, ${closestCity.state}`
+            : `Location (${lat.toFixed(2)}, ${lon.toFixed(2)})`,
         city: minDistance < 1.0 ? closestCity.name : 'Detected Location',
         country: 'IN',
         coordinates: { lat, lon },

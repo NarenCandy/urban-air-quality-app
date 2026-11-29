@@ -1,8 +1,6 @@
 import { useMemo } from 'react';
 import { AQIIndicatorProps, getAQICategory, AQI_CATEGORIES } from '../../types';
 
-
-
 export function AQIIndicator({
   aqi,
   showDetails = false,
@@ -12,8 +10,14 @@ export function AQIIndicator({
   const category = useMemo(() => getAQICategory(aqi), [aqi]);
   const categoryInfo = AQI_CATEGORIES[category];
 
-
-  const ringColors: Record<string, string> = { good: '#71e3bd', moderate: '#f3cf72', sensitive: '#f5a46d', unhealthy: '#f37b87', 'very-unhealthy': '#bc8cf3', hazardous: '#e85e83' };
+  const ringColors: Record<string, string> = {
+    good: '#71e3bd',
+    moderate: '#f3cf72',
+    sensitive: '#f5a46d',
+    unhealthy: '#f37b87',
+    'very-unhealthy': '#bc8cf3',
+    hazardous: '#e85e83',
+  };
   const color = ringColors[category] || '#79e3cf';
   const diameter = size === 'small' ? 68 : size === 'large' ? 148 : 108;
   const stroke = size === 'small' ? 5 : 7;
@@ -21,13 +25,62 @@ export function AQIIndicator({
   const circumference = 2 * Math.PI * radius;
   const progress = Math.max(0.08, Math.min(aqi / 300, 1));
   return (
-    <div className={`aqi-orb ${className}`} style={{ width: diameter, height: diameter }} role="img" aria-label={`Air Quality Index: ${categoryInfo.label}, AQI: ${aqi}`}>
-      <svg className="aqi-ring" width={diameter} height={diameter} viewBox={`0 0 ${diameter} ${diameter}`} aria-hidden="true">
-        <circle cx={diameter / 2} cy={diameter / 2} r={radius} fill="none" stroke="rgba(148,163,184,.12)" strokeWidth={stroke} />
-        <circle cx={diameter / 2} cy={diameter / 2} r={radius} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${circumference * progress} ${circumference}`} transform={`rotate(-90 ${diameter / 2} ${diameter / 2})`} className="aqi-progress" />
+    <div
+      className={`aqi-orb ${className}`}
+      style={{ width: diameter, height: diameter }}
+      role="img"
+      aria-label={`Air Quality Index: ${categoryInfo.label}, AQI: ${aqi}`}
+    >
+      <svg
+        className="aqi-ring"
+        width={diameter}
+        height={diameter}
+        viewBox={`0 0 ${diameter} ${diameter}`}
+        aria-hidden="true"
+      >
+        <circle
+          cx={diameter / 2}
+          cy={diameter / 2}
+          r={radius}
+          fill="none"
+          stroke="rgba(148,163,184,.12)"
+          strokeWidth={stroke}
+        />
+        <circle
+          cx={diameter / 2}
+          cy={diameter / 2}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={`${circumference * progress} ${circumference}`}
+          transform={`rotate(-90 ${diameter / 2} ${diameter / 2})`}
+          className="aqi-progress"
+        />
       </svg>
-      <div className="aqi-orb-center"><span className="aqi-value" style={{ fontSize: size === 'small' ? '1.3rem' : size === 'large' ? '2.5rem' : '1.9rem' }}>{aqi}</span><span className="aqi-unit">AQI</span></div>
-      {showDetails && <div className="sr-only"><p>Category: {categoryInfo.label}</p><p>Health Message: {categoryInfo.healthMessage}</p></div>}
+      <div className="aqi-orb-center">
+        <span
+          className="aqi-value"
+          style={{
+            fontSize:
+              size === 'small'
+                ? '1.3rem'
+                : size === 'large'
+                  ? '2.5rem'
+                  : '1.9rem',
+          }}
+        >
+          {aqi}
+        </span>
+        <span className="aqi-unit">AQI</span>
+      </div>
+      {showDetails && (
+        <div className="sr-only">
+          <p>Category: {categoryInfo.label}</p>
+          <p>Health Message: {categoryInfo.healthMessage}</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -98,11 +151,17 @@ export function AQIIndicatorDetailed({
           <p className="text-sm text-gray-500 mb-3">{stationName}</p>
 
           <div className="flex flex-wrap gap-2 mb-3">
-            <span className={`px-3 py-1 rounded-full text-sm font-medium text-white ${categoryInfo.bgColor}`}>
+            <span
+              className={`px-3 py-1 rounded-full text-sm font-medium ${
+                category === 'hazardous' ? 'text-white' : 'text-[#08141a]'
+              } ${categoryInfo.bgColor}`}
+            >
               {categoryInfo.label}
             </span>
             <span className="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700">
-              Dominant: {pollutantLabels[dominantPollutant] || dominantPollutant.toUpperCase()}
+              Dominant:{' '}
+              {pollutantLabels[dominantPollutant] ||
+                dominantPollutant.toUpperCase()}
             </span>
           </div>
 

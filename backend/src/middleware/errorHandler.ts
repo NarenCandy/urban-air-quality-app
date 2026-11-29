@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import type { ApiError } from '../types';
 import { HTTP_STATUS, ERROR_CODES } from '../utils/constants';
@@ -11,9 +11,10 @@ export function errorHandler(
   req: Request,
   res: Response,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _next: NextFunction
+  _next: NextFunction,
 ): void {
-  const requestId = (req as unknown as { requestId?: string }).requestId || uuidv4();
+  const requestId =
+    (req as unknown as { requestId?: string }).requestId || uuidv4();
 
   console.error(`[${requestId}] Error:`, {
     message: err.message,
@@ -22,9 +23,12 @@ export function errorHandler(
     method: req.method,
   });
 
+  const isProduction = process.env.NODE_ENV === 'production';
   const error: ApiError = {
     code: ERROR_CODES.INTERNAL_ERROR,
-    message: err.message || 'An unexpected error occurred',
+    message: isProduction
+      ? 'An unexpected error occurred'
+      : err.message || 'An unexpected error occurred',
     statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR,
     requestId,
   };
@@ -62,9 +66,9 @@ export function notFoundHandler(req: Request, res: Response): void {
 export function requestIdMiddleware(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): void {
-  const requestId = req.headers['x-request-id'] as string || uuidv4();
+  const requestId = (req.headers['x-request-id'] as string) || uuidv4();
   (req as unknown as { requestId: string }).requestId = requestId;
   res.setHeader('X-Request-ID', requestId);
   next();

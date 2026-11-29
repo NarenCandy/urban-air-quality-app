@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { GeminiService } from '../services/geminiService';
 import { WAQIService } from '../services/waqiService';
 import { OpenAQService } from '../services/openaqService';
@@ -11,7 +11,11 @@ export class RecommendationController {
   private waqiService: WAQIService;
   private openaqService: OpenAQService;
 
-  constructor(geminiApiKey?: string, waqiApiKey?: string, openaqApiKey?: string) {
+  constructor(
+    geminiApiKey?: string,
+    waqiApiKey?: string,
+    openaqApiKey?: string,
+  ) {
     this.geminiService = new GeminiService(geminiApiKey);
     this.waqiService = new WAQIService(waqiApiKey || '');
     this.openaqService = new OpenAQService(openaqApiKey);
@@ -21,11 +25,19 @@ export class RecommendationController {
    * GET /api/recommendations
    * Query params: location (or lat, lon), profileId
    */
-  async getRecommendations(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async getRecommendations(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
     try {
       const location = req.query.location as string;
-      const lat = req.query.lat ? parseFloat(req.query.lat as string) : undefined;
-      const lon = req.query.lon ? parseFloat(req.query.lon as string) : undefined;
+      const lat = req.query.lat
+        ? parseFloat(req.query.lat as string)
+        : undefined;
+      const lon = req.query.lon
+        ? parseFloat(req.query.lon as string)
+        : undefined;
       const profileId = req.query.profileId as string;
 
       if (!location && (lat === undefined || lon === undefined)) {
@@ -93,18 +105,25 @@ export class RecommendationController {
       }
 
       // Find profile
-      const profile = profileController.getProfileById(profileId) || {
-        id: profileId,
-        name: 'Household Member',
-        subProfileType: 'general',
-        hasRespiratoryCondition: false,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      } as Profile;
+      const profile =
+        profileController.getProfileById(profileId) ||
+        ({
+          id: profileId,
+          name: 'Household Member',
+          subProfileType: 'general',
+          hasRespiratoryCondition: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        } as Profile);
 
       try {
-        const recommendations = await this.geminiService.generateRecommendations(aqiData, profile);
-        cacheService.setRecommendations(locationKey, profileId, recommendations);
+        const recommendations =
+          await this.geminiService.generateRecommendations(aqiData, profile);
+        cacheService.setRecommendations(
+          locationKey,
+          profileId,
+          recommendations,
+        );
 
         res.json({
           success: true,
@@ -112,13 +131,17 @@ export class RecommendationController {
           cached: false,
           timestamp: new Date().toISOString(),
         });
-      } catch (geminiError: any) {
-        console.error('Gemini error:', geminiError.message);
+      } catch (geminiError: unknown) {
+        const message =
+          geminiError instanceof Error
+            ? geminiError.message
+            : 'Failed to generate recommendations from AI service';
+        console.error('Gemini error:', message);
         res.status(502).json({
           success: false,
           error: {
             code: 'AI_SERVICE_ERROR',
-            message: geminiError.message || 'Failed to generate recommendations from AI service',
+            message,
             statusCode: 502,
           },
           timestamp: new Date().toISOString(),
@@ -133,7 +156,7 @@ export class RecommendationController {
 export function getRecommendationController(
   geminiApiKey?: string,
   waqiApiKey?: string,
-  openaqApiKey?: string
+  openaqApiKey?: string,
 ): RecommendationController {
   return new RecommendationController(geminiApiKey, waqiApiKey, openaqApiKey);
 }

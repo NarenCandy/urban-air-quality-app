@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { AQIIndicatorDetailed } from '../components/common/AQIIndicator';
 import { ProfileSelector } from '../components/profile/ProfileSelector';
@@ -7,9 +7,12 @@ import { useAQI } from '../hooks/useAQI';
 import { useProfiles } from '../hooks/useProfiles';
 import { useRecommendations } from '../hooks/useRecommendations';
 import { useProfileStore } from '../store/profileStore';
+import { getAQICategory } from '../types';
 
 export function Dashboard() {
-  const [dismissedRecommendations, setDismissedRecommendations] = useState<Set<string>>(new Set());
+  const [dismissedRecommendations, setDismissedRecommendations] = useState<
+    Set<string>
+  >(new Set());
 
   const {
     selectedLocation,
@@ -38,30 +41,32 @@ export function Dashboard() {
     clearError: clearRecError,
   } = useRecommendations();
 
-  const { selectedLocation: storedLocation, getActiveProfile } = useProfileStore();
+  const { selectedLocation: storedLocation, getActiveProfile } =
+    useProfileStore();
+  const activeProfile = getActiveProfile();
 
-  // Load initial data
+  // Start independent AQI and recommendation requests together to avoid a request waterfall.
   useEffect(() => {
     const location = storedLocation || selectedLocation;
-    if (location) {
-      fetchCurrentAQI(location);
+    if (!location) {
+      return;
     }
-  }, [storedLocation, selectedLocation, fetchCurrentAQI]);
 
-  // Fetch recommendations when AQI and profile are available
-  useEffect(() => {
-    const activeProfile = getActiveProfile();
-    if (currentAQI && activeProfile && activeProfileId) {
-      const location = {
-        id: currentAQI.station.id,
-        name: currentAQI.station.name,
-        city: currentAQI.city,
-        country: 'IN',
-        coordinates: currentAQI.station.coordinates,
-      };
-      fetchRecommendations(location, activeProfileId);
+    const requests: Promise<unknown>[] = [fetchCurrentAQI(location)];
+    if (activeProfile && activeProfileId) {
+      requests.push(
+        fetchRecommendations(location, activeProfileId).catch(() => null),
+      );
     }
-  }, [currentAQI, activeProfileId, fetchRecommendations, getActiveProfile]);
+    void Promise.all(requests);
+  }, [
+    activeProfile,
+    activeProfileId,
+    fetchCurrentAQI,
+    fetchRecommendations,
+    selectedLocation,
+    storedLocation,
+  ]);
 
   const handleRefresh = useCallback(() => {
     if (selectedLocation) {
@@ -69,29 +74,34 @@ export function Dashboard() {
     }
   }, [selectedLocation, fetchCurrentAQI]);
 
-  const activeProfile = getActiveProfile();
-
   const handleDismissRecommendation = (title: string) => {
     setDismissedRecommendations((prev) => new Set([...prev, title]));
   };
 
-  const filteredRecommendations = recommendations?.recommendations.filter(
-    (rec) => !dismissedRecommendations.has(rec.title)
+  const filteredRecommendations = useMemo(
+    () =>
+      recommendations?.recommendations.filter(
+        (rec) => !dismissedRecommendations.has(rec.title),
+      ),
+    [dismissedRecommendations, recommendations],
   );
+  const isSensitiveProfile =
+    activeProfile?.subProfileType === 'child' ||
+    activeProfile?.subProfileType === 'senior' ||
+    activeProfile?.hasRespiratoryCondition === true;
+  const aqiCategory = currentAQI ? getAQICategory(currentAQI.aqi) : null;
 
   return (
     <div className="space-y-6">
-      {/* Skip link for accessibility */}
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-
       {/* Header with profile selector */}
       <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Air Quality Dashboard</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Air Quality Dashboard
+          </h1>
           <p className="text-gray-500 mt-1">
-            {selectedLocation?.name || 'Select a location to see air quality data'}
+            {selectedLocation?.name ||
+              'Select a location to see air quality data'}
           </p>
         </div>
         <ProfileSelector
@@ -138,7 +148,9 @@ export function Dashboard() {
             </svg>
             <div className="flex-1">
               <p className="font-medium text-red-800">Unable to load data</p>
-              <p className="text-sm text-red-700 mt-1">{aqiError || recommendationsError}</p>
+              <p className="text-sm text-red-700 mt-1">
+                {aqiError || recommendationsError}
+              </p>
               <div className="flex gap-2 mt-3">
                 <button
                   type="button"
@@ -164,17 +176,31 @@ export function Dashboard() {
       )}
 
       {/* Main content */}
-      <main id="main-content" className="space-y-6">
+      <div className="space-y-6">
         {/* Location Search Link */}
         {!selectedLocation && (
           <div className="card text-center py-8">
-            <p className="text-gray-500 mb-4">Start by selecting your location</p>
+            <p className="text-gray-500 mb-4">
+              No location selected. Search for your city or a nearby city to
+              view local air quality.
+            </p>
             <Link
               to="/search"
               className="btn btn-primary inline-flex items-center gap-2"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
               Search Location
             </Link>
@@ -183,7 +209,7 @@ export function Dashboard() {
 
         {/* AQI Display */}
         {isLoadingAQI ? (
-          <div className="card animate-pulse">
+          <div className="card animate-pulse" role="status" aria-live="polite">
             <div className="flex items-center gap-6">
               <div className="w-24 h-24 rounded-full bg-gray-200"></div>
               <div className="flex-1 space-y-3">
@@ -203,6 +229,39 @@ export function Dashboard() {
           />
         ) : null}
 
+        {selectedLocation && !isLoadingAQI && !currentAQI && (
+          <section className="card" role="status" aria-live="polite">
+            <h2 className="text-xl font-semibold">AQI data is unavailable</h2>
+            <p className="mt-2">
+              We could not retrieve monitoring data for {selectedLocation.name}.
+              Try a nearby city or check again later.
+            </p>
+            <Link to="/search" className="btn btn-primary inline-block mt-4">
+              Choose another city
+            </Link>
+          </section>
+        )}
+
+        {currentAQI &&
+          isSensitiveProfile &&
+          aqiCategory !== null &&
+          currentAQI.aqi > 100 && (
+            <aside
+              className="card border-l-4 border-amber-500"
+              role="alert"
+              aria-live="polite"
+            >
+              <h2 className="text-lg font-semibold">
+                Sensitive-group health warning
+              </h2>
+              <p className="mt-2">
+                {activeProfile?.name} may be more affected by this air quality.
+                Limit prolonged outdoor exertion and follow the health advice
+                shown with the AQI.
+              </p>
+            </aside>
+          )}
+
         {/* Quick Actions */}
         {selectedLocation && (
           <div className="flex flex-wrap gap-3">
@@ -212,8 +271,19 @@ export function Dashboard() {
               className="btn btn-secondary"
               disabled={isLoadingAQI}
             >
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              <svg
+                className="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
               </svg>
               Refresh
             </button>
@@ -224,16 +294,43 @@ export function Dashboard() {
               className="btn btn-secondary"
               disabled={isLoadingAQI}
             >
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              <svg
+                className="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                />
               </svg>
               Use My Location
             </button>
 
             <Link to="/search" className="btn btn-secondary">
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <svg
+                className="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
               Change Location
             </Link>
@@ -244,7 +341,10 @@ export function Dashboard() {
         {selectedLocation && currentAQI && (
           <section aria-labelledby="recommendations-heading">
             <div className="flex items-center justify-between mb-4">
-              <h2 id="recommendations-heading" className="text-xl font-semibold text-gray-900">
+              <h2
+                id="recommendations-heading"
+                className="text-xl font-semibold text-gray-900"
+              >
                 Personalized Recommendations
               </h2>
               {activeProfile && (
@@ -264,7 +364,8 @@ export function Dashboard() {
                   </div>
                 ))}
               </div>
-            ) : filteredRecommendations && filteredRecommendations.length > 0 ? (
+            ) : filteredRecommendations &&
+              filteredRecommendations.length > 0 ? (
               <div className="grid gap-4 md:grid-cols-2">
                 {filteredRecommendations.map((rec, index) => (
                   <RecommendationCard
@@ -277,7 +378,8 @@ export function Dashboard() {
             ) : (
               <div className="card text-center py-8">
                 <p className="text-gray-500">
-                  {dismissedRecommendations.size === recommendations?.recommendations.length
+                  {dismissedRecommendations.size ===
+                  recommendations?.recommendations.length
                     ? 'All recommendations dismissed'
                     : 'No recommendations available at this time'}
                 </p>
@@ -287,7 +389,10 @@ export function Dashboard() {
         )}
 
         {/* Quick Links */}
-        <nav aria-label="Quick links" className="flex flex-wrap gap-3 pt-4 border-t border-gray-200">
+        <nav
+          aria-label="Quick links"
+          className="flex flex-wrap gap-3 pt-4 border-t border-gray-200"
+        >
           <Link
             to="/daily-plan"
             className="btn btn-secondary flex items-center gap-2"
@@ -303,7 +408,7 @@ export function Dashboard() {
             Manage Profiles
           </Link>
         </nav>
-      </main>
+      </div>
     </div>
   );
 }

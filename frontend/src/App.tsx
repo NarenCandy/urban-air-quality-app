@@ -1,9 +1,30 @@
-import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { Dashboard } from './pages/Dashboard';
-import { LocationSearch } from './pages/LocationSearch';
-import { ProfileManagement } from './pages/ProfileManagement';
-import { DailyPlan } from './pages/DailyPlan';
+import { lazy, Suspense } from 'react';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useLocation,
+} from 'react-router-dom';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { useProfileStore } from './store/profileStore';
+
+const Dashboard = lazy(() =>
+  import('./pages/Dashboard').then((module) => ({ default: module.Dashboard })),
+);
+const LocationSearch = lazy(() =>
+  import('./pages/LocationSearch').then((module) => ({
+    default: module.LocationSearch,
+  })),
+);
+const ProfileManagement = lazy(() =>
+  import('./pages/ProfileManagement').then((module) => ({
+    default: module.ProfileManagement,
+  })),
+);
+const DailyPlan = lazy(() =>
+  import('./pages/DailyPlan').then((module) => ({ default: module.DailyPlan })),
+);
 
 const navItems = [
   { path: '/', label: 'Overview', icon: '◈' },
@@ -31,8 +52,15 @@ function Navigation() {
             className="flex items-center gap-2 text-lg font-bold text-gray-900"
             aria-label="Urban Air Quality Assistant - Home"
           >
-            <span className="brand-mark" aria-hidden="true">✳</span>
-            <span>Atmos<span style={{color:"#79e3cf"}}>IQ</span><span className="hidden sm:inline text-xs ml-2 font-normal text-gray-500">AIR INTELLIGENCE</span></span>
+            <span className="brand-mark" aria-hidden="true">
+              ✳
+            </span>
+            <span>
+              Atmos<span style={{ color: '#79e3cf' }}>IQ</span>
+              <span className="hidden sm:inline text-xs ml-2 font-normal text-gray-500">
+                AIR INTELLIGENCE
+              </span>
+            </span>
           </Link>
 
           {/* Active Profile Indicator */}
@@ -44,43 +72,52 @@ function Navigation() {
                 {activeProfile.subProfileType === 'commuter' && '🚗'}
                 {activeProfile.subProfileType === 'general' && '👤'}
               </span>
-              <span className="text-sm font-medium text-blue-900">{activeProfile.name}</span>
+              <span className="text-sm font-medium text-blue-900">
+                {activeProfile.name}
+              </span>
             </div>
           )}
 
           {/* Mobile Navigation */}
-          <div className="flex sm:hidden" role="tablist" aria-label="Navigation">
+          <div className="flex sm:hidden" aria-label="Navigation">
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`p-2 rounded-lg text-sm font-medium transition-colors ${pathname === item.path
+                className={`p-2 rounded-lg text-sm font-medium transition-colors ${
+                  pathname === item.path
                     ? 'bg-blue-100 text-blue-700'
                     : 'text-gray-600 hover:bg-gray-100'
-                  }`}
-                role="tab"
-                aria-selected={pathname === item.path}
+                }`}
+                aria-current={pathname === item.path ? 'page' : undefined}
                 aria-label={item.label}
               >
-                <span className="text-lg" aria-hidden="true">{item.icon}</span>
+                <span className="text-lg" aria-hidden="true">
+                  {item.icon}
+                </span>
               </Link>
             ))}
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden sm:flex items-center gap-1" role="tablist" aria-label="Navigation">
+          <div
+            className="hidden sm:flex items-center gap-1"
+            aria-label="Navigation"
+          >
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${pathname === item.path
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  pathname === item.path
                     ? 'bg-blue-100 text-blue-700'
                     : 'text-gray-600 hover:bg-gray-100'
-                  }`}
-                role="tab"
-                aria-selected={pathname === item.path}
+                }`}
+                aria-current={pathname === item.path ? 'page' : undefined}
               >
-                <span className="mr-1.5" aria-hidden="true">{item.icon}</span>
+                <span className="mr-1.5" aria-hidden="true">
+                  {item.icon}
+                </span>
                 {item.label}
               </Link>
             ))}
@@ -94,6 +131,9 @@ function Navigation() {
 function AppContent() {
   return (
     <div className="min-h-screen">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Navigation />
 
       <main
@@ -101,12 +141,22 @@ function AppContent() {
         className="max-w-6xl mx-auto px-4 py-6"
         tabIndex={-1}
       >
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/search" element={<LocationSearch />} />
-          <Route path="/profiles" element={<ProfileManagement />} />
-          <Route path="/daily-plan" element={<DailyPlan />} />
-        </Routes>
+        <ErrorBoundary>
+          <Suspense
+            fallback={
+              <div className="card animate-pulse" role="status">
+                Loading page…
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/search" element={<LocationSearch />} />
+              <Route path="/profiles" element={<ProfileManagement />} />
+              <Route path="/daily-plan" element={<DailyPlan />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
       {/* Footer */}
@@ -123,7 +173,6 @@ function AppContent() {
               >
                 WAQI
               </a>
-
             </p>
             <p>
               AI Recommendations powered by{' '}

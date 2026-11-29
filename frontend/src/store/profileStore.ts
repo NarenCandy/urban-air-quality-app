@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { Profile, Location, AQIData, GeminiRecommendationResponse } from '../types';
+import {
+  Profile,
+  Location,
+  AQIData,
+  GeminiRecommendationResponse,
+} from '../types';
 
 interface ProfileState {
   // Profile state
@@ -19,7 +24,9 @@ interface ProfileState {
   recommendationsError: string | null;
 
   // Actions - Profiles
-  addProfile: (profile: Omit<Profile, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  addProfile: (
+    profile: Omit<Profile, 'id' | 'createdAt' | 'updatedAt'>,
+  ) => void;
   updateProfile: (id: string, updates: Partial<Profile>) => void;
   deleteProfile: (id: string) => void;
   setActiveProfile: (id: string) => void;
@@ -31,7 +38,9 @@ interface ProfileState {
   setAQIErrror: (error: string | null) => void;
 
   // Actions - Recommendations
-  setRecommendations: (recommendations: GeminiRecommendationResponse | null) => void;
+  setRecommendations: (
+    recommendations: GeminiRecommendationResponse | null,
+  ) => void;
   setLoadingRecommendations: (loading: boolean) => void;
   setRecommendationsError: (error: string | null) => void;
 
@@ -66,7 +75,10 @@ export const useProfileStore = create<ProfileState>()(
 
         set((state) => ({
           profiles: [...state.profiles, newProfile],
-          activeProfileId: state.activeProfileId === null ? newProfile.id : state.activeProfileId,
+          activeProfileId:
+            state.activeProfileId === null
+              ? newProfile.id
+              : state.activeProfileId,
         }));
       },
 
@@ -75,7 +87,7 @@ export const useProfileStore = create<ProfileState>()(
           profiles: state.profiles.map((profile) =>
             profile.id === id
               ? { ...profile, ...updates, updatedAt: new Date().toISOString() }
-              : profile
+              : profile,
           ),
         }));
       },
@@ -104,14 +116,17 @@ export const useProfileStore = create<ProfileState>()(
 
       // Recommendation actions
       setRecommendations: (recommendations) => set({ recommendations }),
-      setLoadingRecommendations: (loading) => set({ isLoadingRecommendations: loading }),
+      setLoadingRecommendations: (loading) =>
+        set({ isLoadingRecommendations: loading }),
       setRecommendationsError: (error) => set({ recommendationsError: error }),
 
       // Getters
       getActiveProfile: () => {
         const state = get();
         if (!state.activeProfileId) return null;
-        return state.profiles.find((p) => p.id === state.activeProfileId) || null;
+        return (
+          state.profiles.find((p) => p.id === state.activeProfileId) || null
+        );
       },
 
       getActiveProfileId: () => get().activeProfileId,
@@ -124,6 +139,6 @@ export const useProfileStore = create<ProfileState>()(
         activeProfileId: state.activeProfileId,
         selectedLocation: state.selectedLocation,
       }),
-    }
-  )
+    },
+  ),
 );

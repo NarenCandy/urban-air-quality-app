@@ -35,10 +35,15 @@ describe('AQI Service & Transformation (Property 1: Valid Ranges)', () => {
     };
 
     // Mock fetch so no real network call happens
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => mockWaqiResponse,
-    }) as any;
+    global.fetch = jest.fn().mockImplementation((input: RequestInfo | URL) =>
+      Promise.resolve({
+        ok: true,
+        json: async () =>
+          String(input).includes('/search/')
+            ? { status: 'ok', data: [{ uid: 1234 }] }
+            : mockWaqiResponse,
+      }),
+    ) as jest.Mock;
 
     const waqi = new WAQIService('fake-mock-key');
     const result = await waqi.getAQI('Delhi');
@@ -191,8 +196,10 @@ describe('Gemini Recommendation Service (Property 3: Schema Compliance)', () => 
                 {
                   category: 'outdoor',
                   title: 'Avoid Morning Outdoor Play',
-                  action: 'Keep children indoors, especially between 6 AM and 10 AM',
-                  justification: 'AQI 220 is hazardous for children with respiratory issues',
+                  action:
+                    'Keep children indoors, especially between 6 AM and 10 AM',
+                  justification:
+                    'AQI 220 is hazardous for children with respiratory issues',
                   priority: 'high',
                   aqiThreshold: 200,
                   profileTarget: 'child',
@@ -204,7 +211,8 @@ describe('Gemini Recommendation Service (Property 3: Schema Compliance)', () => 
               ],
               dominantPollutant: 'pm25',
               overallRiskLevel: 'high',
-              summary: 'Air quality is very unhealthy. Vulnerable individuals must stay indoors.',
+              summary:
+                'Air quality is very unhealthy. Vulnerable individuals must stay indoors.',
             }),
         },
       }),
@@ -214,7 +222,10 @@ describe('Gemini Recommendation Service (Property 3: Schema Compliance)', () => 
       getGenerativeModel: () => mockModel,
     };
 
-    const response = await service.generateRecommendations(mockAqi, mockProfile);
+    const response = await service.generateRecommendations(
+      mockAqi,
+      mockProfile,
+    );
     expect(response.recommendations).toHaveLength(1);
     expect(response.recommendations[0].priority).toBe('high');
     expect(response.overallRiskLevel).toBe('high');

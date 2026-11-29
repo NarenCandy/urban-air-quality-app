@@ -24,7 +24,7 @@ export const API_CONFIG = {
 
 // Cache TTL values (in seconds)
 export const CACHE_TTL = {
-  AQI: 1800, // 30 minutes
+  AQI: 300, // 5 minutes
   LOCATION_SEARCH: 86400, // 24 hours
   RECOMMENDATIONS: 900, // 15 minutes
 };
@@ -33,13 +33,18 @@ export const CACHE_TTL = {
 export const RATE_LIMIT = {
   WINDOW_MS: 60000, // 1 minute
   MAX_REQUESTS: 60, // per window
+  ROUTE_MAX_REQUESTS: 30,
 };
 
 // Server configuration
 export const SERVER_CONFIG = {
   DEFAULT_PORT: 3000,
-  CORS_ORIGIN_DEV: 'http://localhost:5173',
-  CORS_ORIGIN_PROD: process.env.CORS_ORIGIN || '',
+  CORS_ALLOWED_ORIGINS: [
+    'https://urban-air-quality-app-kappa.vercel.app',
+    'http://localhost:5173',
+    'http://localhost:4173',
+    'http://127.0.0.1:5173',
+  ],
 };
 
 // HTTP Status codes
@@ -116,7 +121,13 @@ export const RECOMMENDATION_CATEGORIES = [
 export const RECOMMENDATION_PRIORITIES = ['high', 'medium', 'low'] as const;
 
 // Risk levels
-export const RISK_LEVELS = ['low', 'moderate', 'high', 'severe', 'emergency'] as const;
+export const RISK_LEVELS = [
+  'low',
+  'moderate',
+  'high',
+  'severe',
+  'emergency',
+] as const;
 
 // Supported countries for location search (ISO 2-letter codes)
 export const SUPPORTED_COUNTRIES = ['IN'] as const; // India only by default
@@ -132,18 +143,3 @@ export const PATHS = {
   TESTS: './tests',
   COVERAGE: './coverage',
 };
-
-// Environment variable names
-export const ENV_VARS = {
-  WAQI_API_KEY: 'WAQI_API_KEY',
-  GOOGLE_API_KEY: 'GOOGLE_API_KEY',
-  OPENAQ_API_KEY: 'OPENAQ_API_KEY',
-  PORT: 'PORT',
-  NODE_ENV: 'NODE_ENV',
-  CORS_ORIGIN: 'CORS_ORIGIN',
-  RATE_LIMIT_WINDOW_MS: 'RATE_LIMIT_WINDOW_MS',
-  RATE_LIMIT_MAX_REQUESTS: 'RATE_LIMIT_MAX_REQUESTS',
-  CACHE_TTL_AQI: 'CACHE_TTL_AQI',
-  CACHE_TTL_LOCATION: 'CACHE_TTL_LOCATION',
-  CACHE_TTL_RECOMMENDATIONS: 'CACHE_TTL_RECOMMENDATIONS',
-} as const;

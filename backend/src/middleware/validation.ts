@@ -1,6 +1,11 @@
-import { Request, Response, NextFunction } from 'express';
-import { ZodError, ZodSchema } from 'zod';
-import { sanitizeInput, validateLocationName, validateAQIThreshold } from '../utils/validation';
+import type { Request, Response, NextFunction } from 'express';
+import type { ZodSchema } from 'zod';
+import { ZodError } from 'zod';
+import {
+  sanitizeInput,
+  validateLocationName,
+  validateAQIThreshold,
+} from '../utils/validation';
 import type { ApiError } from '../types';
 import { HTTP_STATUS, ERROR_CODES } from '../utils/constants';
 
@@ -9,7 +14,7 @@ import { HTTP_STATUS, ERROR_CODES } from '../utils/constants';
  */
 export function createValidationMiddleware<T>(
   schema: ZodSchema<T>,
-  target: 'body' | 'query' | 'params' = 'body'
+  target: 'body' | 'query' | 'params' = 'body',
 ) {
   return (req: Request, res: Response, next: NextFunction): void => {
     try {
@@ -48,10 +53,12 @@ export function createValidationMiddleware<T>(
 export function sanitizationMiddleware(
   req: Request,
   _res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): void {
   // Sanitize string fields in body, query, and params
-  const sanitizeObject = (obj: Record<string, unknown>): Record<string, unknown> => {
+  const sanitizeObject = (
+    obj: Record<string, unknown>,
+  ): Record<string, unknown> => {
     const sanitized: Record<string, unknown> = {};
 
     for (const [key, value] of Object.entries(obj)) {
@@ -68,19 +75,21 @@ export function sanitizationMiddleware(
   };
 
   if (req.body && typeof req.body === 'object') {
-        const sanitizedBody = sanitizeObject(req.body as Record<string, unknown>);
-        Object.assign(req.body, sanitizedBody);
-      }
+    const sanitizedBody = sanitizeObject(req.body as Record<string, unknown>);
+    Object.assign(req.body, sanitizedBody);
+  }
 
-      if (req.query && typeof req.query === 'object') {
-        const sanitizedQuery = sanitizeObject(req.query as Record<string, unknown>);
-        Object.assign(req.query, sanitizedQuery);
-      }
+  if (req.query && typeof req.query === 'object') {
+    const sanitizedQuery = sanitizeObject(req.query as Record<string, unknown>);
+    Object.assign(req.query, sanitizedQuery);
+  }
 
-      if (req.params && typeof req.params === 'object') {
-        const sanitizedParams = sanitizeObject(req.params as Record<string, unknown>);
-        Object.assign(req.params, sanitizedParams);
-      }
+  if (req.params && typeof req.params === 'object') {
+    const sanitizedParams = sanitizeObject(
+      req.params as Record<string, unknown>,
+    );
+    Object.assign(req.params, sanitizedParams);
+  }
 
   next();
 }
@@ -91,9 +100,9 @@ export function sanitizationMiddleware(
 export function validateLocationMiddleware(
   req: Request,
   _res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): void {
-  const location = req.params.location || req.query.location as string;
+  const location = req.params.location || (req.query.location as string);
 
   if (location) {
     try {
@@ -129,7 +138,7 @@ export function validateLocationMiddleware(
 export function validateAQIThresholdMiddleware(
   req: Request,
   _res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): void {
   const threshold = req.query.threshold;
 

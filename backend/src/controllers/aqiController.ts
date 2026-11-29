@@ -1,8 +1,7 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { WAQIService } from '../services/waqiService';
 import { OpenAQService } from '../services/openaqService';
 import { cacheService } from '../services/cacheService';
-import { validateLocationMiddleware } from '../middleware/validation';
 import type { AQIData } from '../types';
 
 /**
@@ -25,8 +24,12 @@ export class AQIController {
     try {
       const locationParam = req.params.location;
       const queryLocation = req.query.location as string;
-      const lat = req.query.lat ? parseFloat(req.query.lat as string) : undefined;
-      const lon = req.query.lon ? parseFloat(req.query.lon as string) : undefined;
+      const lat = req.query.lat
+        ? parseFloat(req.query.lat as string)
+        : undefined;
+      const lon = req.query.lon
+        ? parseFloat(req.query.lon as string)
+        : undefined;
 
       // Resolve location to a city string or coordinate object
       let location: string | { lat: number; lon: number } | undefined;
@@ -34,7 +37,11 @@ export class AQIController {
         location = locationParam; // path param city name
       } else if (queryLocation) {
         location = queryLocation; // query param city name
-      } else if (lat !== undefined && lon !== undefined && (lat !== 0 || lon !== 0)) {
+      } else if (
+        lat !== undefined &&
+        lon !== undefined &&
+        (lat !== 0 || lon !== 0)
+      ) {
         location = { lat, lon }; // coordinates object
       }
 
@@ -52,7 +59,10 @@ export class AQIController {
       }
 
       // Use a string cache key regardless of input type
-      const cacheKey = typeof location === 'string' ? location : `${location.lat},${location.lon}`;
+      const cacheKey =
+        typeof location === 'string'
+          ? location
+          : `${location.lat},${location.lon}`;
 
       // Check cache first
       const cached = cacheService.getAQI(cacheKey);
@@ -70,8 +80,16 @@ export class AQIController {
       let aqiData: AQIData | null = await this.waqiService.getAQI(location);
 
       // If location lookup by name failed and we have lat/lon, query nearest station
-      if (!aqiData && typeof location !== 'string' && location.lat !== undefined && location.lon !== undefined) {
-        aqiData = await this.waqiService.getAQI({ lat: location.lat, lon: location.lon });
+      if (
+        !aqiData &&
+        typeof location !== 'string' &&
+        location.lat !== undefined &&
+        location.lon !== undefined
+      ) {
+        aqiData = await this.waqiService.getAQI({
+          lat: location.lat,
+          lon: location.lon,
+        });
       }
 
       // Fallback to OpenAQ if WAQI fails
@@ -81,7 +99,10 @@ export class AQIController {
         if (typeof location === 'string') {
           const coordMatch = location.match(/^(-?\d+\.?\d*),(-?\d+\.?\d*)$/);
           if (coordMatch) {
-            coords = { lat: parseFloat(coordMatch[1]), lon: parseFloat(coordMatch[2]) };
+            coords = {
+              lat: parseFloat(coordMatch[1]),
+              lon: parseFloat(coordMatch[2]),
+            };
           }
         } else {
           coords = { lat: location.lat, lon: location.lon };
@@ -124,7 +145,10 @@ export class AQIController {
  */
 let aqiController: AQIController | null = null;
 
-export function getAQIcontroller(waqiApiKey: string, openaqApiKey?: string): AQIController {
+export function getAQIcontroller(
+  waqiApiKey: string,
+  openaqApiKey?: string,
+): AQIController {
   if (!aqiController) {
     aqiController = new AQIController(waqiApiKey, openaqApiKey);
   }

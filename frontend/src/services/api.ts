@@ -1,19 +1,23 @@
 import { APIResponse, ApiErrorResponse } from '../types';
 
-const VITE_API_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3000/api';
+const VITE_API_URL =
+  (import.meta.env.VITE_API_URL as string) || 'http://localhost:3000/api';
 
 interface RequestOptions {
   method?: string;
   headers?: Record<string, string>;
   body?: unknown;
   params?: Record<string, unknown>;
+  signal?: AbortSignal;
 }
 
 class ApiService {
   private baseURL: string;
 
   constructor() {
-    this.baseURL = VITE_API_URL.endsWith('/') ? VITE_API_URL.slice(0, -1) : VITE_API_URL;
+    this.baseURL = VITE_API_URL.endsWith('/')
+      ? VITE_API_URL.slice(0, -1)
+      : VITE_API_URL;
   }
 
   private getCachedData(url?: string): unknown {
@@ -40,7 +44,10 @@ class ApiService {
     return url.toString();
   }
 
-  private async request<T>(path: string, options: RequestOptions = {}): Promise<APIResponse<T>> {
+  private async request<T>(
+    path: string,
+    options: RequestOptions = {},
+  ): Promise<APIResponse<T>> {
     const fullUrl = this.buildUrl(path, options.params);
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -64,6 +71,14 @@ class ApiService {
     };
 
     const controller = new AbortController();
+    const abortFromCaller = () => controller.abort();
+    if (options.signal?.aborted) {
+      controller.abort();
+    } else {
+      options.signal?.addEventListener('abort', abortFromCaller, {
+        once: true,
+      });
+    }
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     try {
@@ -75,6 +90,7 @@ class ApiService {
       });
 
       clearTimeout(timeoutId);
+      options.signal?.removeEventListener('abort', abortFromCaller);
 
       if (response.status === 429) {
         const retryAfter = response.headers.get('retry-after') || '60';
@@ -97,11 +113,14 @@ class ApiService {
       }
 
       return data as APIResponse<T>;
-    } catch (err: any) {
+    } catch (err: unknown) {
       clearTimeout(timeoutId);
-      if (err.name === 'AbortError') {
+      options.signal?.removeEventListener('abort', abortFromCaller);
+      if (err instanceof DOMException && err.name === 'AbortError') {
         return Promise.reject({
-          message: 'Request timed out. Please try again.',
+          message: options.signal?.aborted
+            ? 'Request was cancelled.'
+            : 'Request timed out. Please try again.',
           retryable: true,
         });
       }
@@ -109,8 +128,12 @@ class ApiService {
     }
   }
 
-  async get<T>(url: string, params?: Record<string, unknown>): Promise<APIResponse<T>> {
-    return this.request<T>(url, { method: 'GET', params });
+  async get<T>(
+    url: string,
+    params?: Record<string, unknown>,
+    signal?: AbortSignal,
+  ): Promise<APIResponse<T>> {
+    return this.request<T>(url, { method: 'GET', params, signal });
   }
 
   async post<T>(url: string, data?: unknown): Promise<APIResponse<T>> {

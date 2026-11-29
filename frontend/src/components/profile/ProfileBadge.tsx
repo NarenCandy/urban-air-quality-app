@@ -14,7 +14,11 @@ const profileLabels: Record<string, string> = {
   general: 'Adult',
 };
 
-export function ProfileBadge({ profile, isActive = false, onClick }: ProfileBadgeProps) {
+export function ProfileBadge({
+  profile,
+  isActive = false,
+  onClick,
+}: ProfileBadgeProps) {
   const icon = profileIcons[profile.subProfileType] || '👤';
   const label = profileLabels[profile.subProfileType] || 'Profile';
 
@@ -34,7 +38,9 @@ export function ProfileBadge({ profile, isActive = false, onClick }: ProfileBadg
         {icon}
       </span>
       <div className="text-left">
-        <p className={`font-medium ${isActive ? 'text-blue-900' : 'text-gray-900'}`}>
+        <p
+          className={`font-medium ${isActive ? 'text-blue-900' : 'text-gray-900'}`}
+        >
           {profile.name}
         </p>
         <p className="text-xs text-gray-500">{label}</p>

@@ -23,7 +23,10 @@ export function useProfiles() {
         addProfile(profileData);
 
         // Sync with backend
-        const response = await apiService.post<Profile>('/profiles', profileData);
+        const response = await apiService.post<Profile>(
+          '/profiles',
+          profileData,
+        );
         if (response.success && response.data) {
           // Update with server response (may have additional fields)
           updateProfile(profileData.name, { id: response.data.id });
@@ -37,7 +40,7 @@ export function useProfiles() {
         throw error;
       }
     },
-    [addProfile, updateProfile, deleteProfile, profiles]
+    [addProfile, updateProfile, deleteProfile, profiles],
   );
 
   const editProfile = useCallback(
@@ -47,7 +50,10 @@ export function useProfiles() {
         updateProfile(id, updates);
 
         // Sync with backend
-        const response = await apiService.put<Profile>(`/profiles/${id}`, updates);
+        const response = await apiService.put<Profile>(
+          `/profiles/${id}`,
+          updates,
+        );
         if (!response.success) {
           // Rollback on error - would need to refetch original state
           console.error('Failed to sync profile with server');
@@ -57,7 +63,7 @@ export function useProfiles() {
         throw error;
       }
     },
-    [updateProfile]
+    [updateProfile],
   );
 
   const removeProfile = useCallback(
@@ -70,7 +76,9 @@ export function useProfiles() {
         deleteProfile(id);
 
         // Sync with backend
-        const response = await apiService.delete<{ success: boolean }>(`/profiles/${id}`);
+        const response = await apiService.delete<{ success: boolean }>(
+          `/profiles/${id}`,
+        );
         if (!response.success) {
           // Rollback
           addProfile(profile);
@@ -81,7 +89,7 @@ export function useProfiles() {
         throw error;
       }
     },
-    [profiles, deleteProfile, addProfile]
+    [profiles, deleteProfile, addProfile],
   );
 
   const switchProfile = useCallback(
@@ -90,7 +98,7 @@ export function useProfiles() {
         setActiveProfile(id);
       }
     },
-    [profiles, setActiveProfile]
+    [profiles, setActiveProfile],
   );
 
   const hasProfiles = profiles.length > 0;

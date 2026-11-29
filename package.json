@@ -17,9 +17,13 @@
     "lint": "npm run lint:backend && npm run lint:frontend",
     "lint:backend": "cd backend && npm run lint",
     "lint:frontend": "cd frontend && npm run lint",
+    "audit": "npm audit --audit-level=high",
     "test": "npm run test:backend && npm run test:frontend",
+    "test:coverage": "npm run test:coverage:backend && npm run test:coverage:frontend",
     "test:backend": "cd backend && npm run test",
+    "test:coverage:backend": "cd backend && npm run test:coverage",
     "test:frontend": "cd frontend && npm run test",
+    "test:coverage:frontend": "cd frontend && npm run test:coverage",
     "type-check": "npm run type-check:backend && npm run type-check:frontend",
     "type-check:backend": "cd backend && npm run type-check",
     "type-check:frontend": "cd frontend && npm run type-check"

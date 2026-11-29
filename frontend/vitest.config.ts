@@ -13,8 +13,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', 'src/App.tsx', 'vite.config.ts']
-    }
+      exclude: ['src/main.tsx', 'src/App.tsx', 'vite.config.ts'],
+    },
   },
   resolve: {
     alias: {

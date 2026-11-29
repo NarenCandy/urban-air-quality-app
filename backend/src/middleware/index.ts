@@ -1,5 +1,9 @@
-export { errorHandler, notFoundHandler, requestIdMiddleware } from './errorHandler';
-export { rateLimiter } from './rateLimiter';
+export {
+  errorHandler,
+  notFoundHandler,
+  requestIdMiddleware,
+} from './errorHandler';
+export { createRouteRateLimiter, rateLimiter } from './rateLimiter';
 export {
   createValidationMiddleware,
   sanitizationMiddleware,

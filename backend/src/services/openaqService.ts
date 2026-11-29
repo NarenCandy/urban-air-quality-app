@@ -34,7 +34,7 @@ export class OpenAQService {
    */
   async getAQI(
     coords: { lat: number; lon: number },
-    radius: number = 100
+    radius: number = 100,
   ): Promise<AQIData | null> {
     try {
       const params = new URLSearchParams({
@@ -63,7 +63,9 @@ export class OpenAQService {
       clearTimeout(timeoutId);
 
       if (!response.ok) {
-        console.error(`OpenAQ API error: ${response.status} ${response.statusText}`);
+        console.error(
+          `OpenAQ API error: ${response.status} ${response.statusText}`,
+        );
         return null;
       }
 
@@ -92,7 +94,7 @@ export class OpenAQService {
    * Transform raw OpenAQ response to AQIData interface
    */
   private transformResponse(
-    result: NonNullable<OpenAQRawResponse['results']>[0]
+    result: NonNullable<OpenAQRawResponse['results']>[0],
   ): AQIData {
     const measurements = result.measurements || [];
 
@@ -131,11 +133,11 @@ export class OpenAQService {
    * This is a simplified calculation - real AQI calculation is more complex
    */
   private calculateAQI(
-    measurements: NonNullable<OpenAQRawResponse['results']>[0]['measurements']
+    measurements: NonNullable<OpenAQRawResponse['results']>[0]['measurements'],
   ): number {
     const measurementList = measurements || [];
 
-    const getValue = (param: string) => {
+    const getValue = (param: string): number => {
       const m = measurementList.find((x) => x.parameter === param);
       return m?.value || 0;
     };
@@ -211,7 +213,7 @@ export class OpenAQService {
    * Get the dominant pollutant
    */
   private getDominantPollutant(
-    measurements: NonNullable<OpenAQRawResponse['results']>[0]['measurements']
+    measurements: NonNullable<OpenAQRawResponse['results']>[0]['measurements'],
   ): string {
     if (!measurements || measurements.length === 0) return 'pm25';
 
@@ -219,12 +221,42 @@ export class OpenAQService {
 
     // Calculate sub-index for each pollutant and find the maximum
     const pollutantSubIndices: [string, number][] = [
-      ['pm25', this.subIndexPM25(measurementValues.find((m) => m.parameter === 'pm25')?.value || 0)],
-      ['pm10', this.subIndexPM10(measurementValues.find((m) => m.parameter === 'pm10')?.value || 0)],
-      ['o3', this.subIndexO3(measurementValues.find((m) => m.parameter === 'o3')?.value || 0)],
-      ['no2', this.subIndexNO2(measurementValues.find((m) => m.parameter === 'no2')?.value || 0)],
-      ['so2', this.subIndexSO2(measurementValues.find((m) => m.parameter === 'so2')?.value || 0)],
-      ['co', this.subIndexCO(measurementValues.find((m) => m.parameter === 'co')?.value || 0)],
+      [
+        'pm25',
+        this.subIndexPM25(
+          measurementValues.find((m) => m.parameter === 'pm25')?.value || 0,
+        ),
+      ],
+      [
+        'pm10',
+        this.subIndexPM10(
+          measurementValues.find((m) => m.parameter === 'pm10')?.value || 0,
+        ),
+      ],
+      [
+        'o3',
+        this.subIndexO3(
+          measurementValues.find((m) => m.parameter === 'o3')?.value || 0,
+        ),
+      ],
+      [
+        'no2',
+        this.subIndexNO2(
+          measurementValues.find((m) => m.parameter === 'no2')?.value || 0,
+        ),
+      ],
+      [
+        'so2',
+        this.subIndexSO2(
+          measurementValues.find((m) => m.parameter === 'so2')?.value || 0,
+        ),
+      ],
+      [
+        'co',
+        this.subIndexCO(
+          measurementValues.find((m) => m.parameter === 'co')?.value || 0,
+        ),
+      ],
     ];
 
     pollutantSubIndices.sort((a, b) => b[1] - a[1]);
