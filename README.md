@@ -74,6 +74,8 @@ and regression testing.
 
 `npm audit` reports 14 advisories. 13 are confined to devDependencies (`vitest`, `@vitest/coverage-v8`, `vite`, `tinypool` — test/build tooling only, never bundled or deployed to production) and carry zero production risk. The remaining 1 high-severity advisory is in `zod`, a production dependency used for request validation. No patch-level fix exists on the 3.x line (currently on the latest 3.x release); the available fix is `zod@4`, a breaking major version with API changes across every validation schema in this codebase. Upgrading it days before a submission deadline without time for full regression testing was judged a higher risk than the advisory itself — tracked as a follow-up.
 
+A moderate-severity advisory also applies to `react-router-dom` (<7.17.0): an open-redirect bug via backslash-prefixed paths in <Link>/useNavigate, and a constructor-injection bug in SSR hydration's deserializeErrors(). Neither is reachable in this codebase: the app uses only BrowserRouter with static Routes (no SSR, no data router, no deserializeErrors path), and every navigate()/<Link to=> target in the codebase is a hardcoded route string, never built from user input, query params, or API responses — confirmed by source review. Upgrading to v7 (a breaking major version requiring a routing API migration) is deferred as lower-priority than this analysis given the submission deadline.
+
 ## Deployment
 
 - Frontend: deploy `frontend/` to Vercel and set `VITE_API_URL` to the Render API base URL ending in `/api`.
