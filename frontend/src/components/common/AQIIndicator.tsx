@@ -1,23 +1,7 @@
 import { useMemo } from 'react';
 import { AQIIndicatorProps, getAQICategory, AQI_CATEGORIES } from '../../types';
 
-const sizeClasses = {
-  small: {
-    container: 'w-16 h-16',
-    text: 'text-xl',
-    label: 'text-xs',
-  },
-  medium: {
-    container: 'w-24 h-24',
-    text: 'text-3xl',
-    label: 'text-sm',
-  },
-  large: {
-    container: 'w-32 h-32',
-    text: 'text-5xl',
-    label: 'text-base',
-  },
-};
+
 
 export function AQIIndicator({
   aqi,
@@ -39,10 +23,10 @@ export function AQIIndicator({
   return (
     <div className={`aqi-orb ${className}`} style={{ width: diameter, height: diameter }} role="img" aria-label={`Air Quality Index: ${categoryInfo.label}, AQI: ${aqi}`}>
       <svg className="aqi-ring" width={diameter} height={diameter} viewBox={`0 0 ${diameter} ${diameter}`} aria-hidden="true">
-        <circle cx={diameter/2} cy={diameter/2} r={radius} fill="none" stroke="rgba(148,163,184,.12)" strokeWidth={stroke} />
-        <circle cx={diameter/2} cy={diameter/2} r={radius} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${circumference * progress} ${circumference}`} transform={`rotate(-90 ${diameter/2} ${diameter/2})`} className="aqi-progress" />
+        <circle cx={diameter / 2} cy={diameter / 2} r={radius} fill="none" stroke="rgba(148,163,184,.12)" strokeWidth={stroke} />
+        <circle cx={diameter / 2} cy={diameter / 2} r={radius} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${circumference * progress} ${circumference}`} transform={`rotate(-90 ${diameter / 2} ${diameter / 2})`} className="aqi-progress" />
       </svg>
-      <div className="aqi-orb-center"><span className="aqi-value" style={{fontSize:size==='small'?'1.3rem':size==='large'?'2.5rem':'1.9rem'}}>{aqi}</span><span className="aqi-unit">AQI</span></div>
+      <div className="aqi-orb-center"><span className="aqi-value" style={{ fontSize: size === 'small' ? '1.3rem' : size === 'large' ? '2.5rem' : '1.9rem' }}>{aqi}</span><span className="aqi-unit">AQI</span></div>
       {showDetails && <div className="sr-only"><p>Category: {categoryInfo.label}</p><p>Health Message: {categoryInfo.healthMessage}</p></div>}
     </div>
   );
