@@ -23,7 +23,7 @@
     "express-rate-limit": "^7.1.5",
     "helmet": "^7.1.0",
     "node-cache": "^5.1.2",
-    "uuid": "^9.0.0",
+    "uuid": "^14.0.3",
     "zod": "^3.22.4"
   },
   "devDependencies": {
